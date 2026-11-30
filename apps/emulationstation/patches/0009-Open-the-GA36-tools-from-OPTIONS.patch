@@ -1,0 +1,128 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bepok <wojtekjakubiszyn@gmail.com>
+Date: Mon, 30 Nov 2026 12:16:17 +0100
+Subject: [PATCH 9/9] Open the GA36 tools from OPTIONS
+
+---
+ es-app/src/guis/GuiMenu.cpp | 74 +++++++++++++++++++++++++++++++++++--
+ es-app/src/guis/GuiMenu.h   |  1 +
+ 2 files changed, 71 insertions(+), 4 deletions(-)
+
+diff --git a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
+index e6a0d2a..0ede9fc 100644
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -1,7 +1,7 @@
+ #include <string>
+ #include "guis/GuiMenu.h"
+-#include "guis/GuiTools.h"
+ #include "components/OptionListComponent.h"
++#include "components/DateTimeEditComponent.h"
+ #include "components/SliderComponent.h"
+ #include "components/SwitchComponent.h"
+ #include "guis/GuiCollectionSystemsOptions.h"
+@@ -34,6 +34,9 @@
+ 
+ //#include <go2/display.h>
+ #include "SystemConf.h"
++#include <sys/statvfs.h>
++#include <sys/utsname.h>
++#include <ctime>
+ 
+ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(window, _("MAIN MENU")), mVersion(window)
+ {
+@@ -74,9 +77,7 @@ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(win
+ #endif
+ 
+     // Tools Menu
+-    mMenu.addEntry(_("OPTIONS"), true, [this, window] {
+-        window->pushGui(new GuiTools(window));
+-    }, "iconOptions");
++    mMenu.addEntry(_("OPTIONS"), true, [this] { openGa36Tools(); }, "iconOptions");
+ 
+ 		addEntry(_("ADVANCED SETTINGS"), true, [this] { openOtherSettings(); }, "iconAdvanced");
+ 	}
+@@ -100,6 +101,71 @@ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(win
+ 		setPosition((Renderer::getScreenWidth() - mSize.x()) / 2, (Renderer::getScreenHeight() - mSize.y()) / 2);
+ }
+ 
++// The GA36 tools: date and time (kept by the RTC), version and board info, and a backup of the saves. The root parts
++// run through the /usr/local/sbin helpers, which ga36 may run with sudo.
++void GuiMenu::openGa36Tools()
++{
++	Window* window = mWindow;
++	auto s = new GuiSettings(window, _("OPTIONS"));
++
++	s->addEntry(_("DATE AND TIME"), true, [window] {
++		auto dt = new GuiSettings(window, _("DATE AND TIME"));
++		const time_t now = time(nullptr);
++		const tm local = *localtime(&now);
++
++		// DateTimeEditComponent cannot edit times, so hours and minutes are rows of their own.
++		auto date = std::make_shared<DateTimeEditComponent>(window, DateTimeEditComponent::DISP_DATE);
++		const std::string dateBefore = Utils::Time::timeToString(now, "%Y%m%d");
++		date->setValue(Utils::Time::timeToString(now));
++		dt->addWithLabel(_("DATE"), date);
++
++		auto hour = std::make_shared<OptionListComponent<int>>(window, _("HOUR"), false);
++		for (int h = 0; h < 24; h++)
++			hour->add(Utils::String::format("%02d", h), h, h == local.tm_hour);
++		dt->addWithLabel(_("HOUR"), hour);
++
++		auto minute = std::make_shared<OptionListComponent<int>>(window, _("MINUTE"), false);
++		for (int m = 0; m < 60; m++)
++			minute->add(Utils::String::format("%02d", m), m, m == local.tm_min);
++		dt->addWithLabel(_("MINUTE"), minute);
++
++		dt->addSaveFunc([window, date, dateBefore, hour, minute] {
++			const std::string d = date->getValue().substr(0, 8);
++			if (d == dateBefore && !hour->changed() && !minute->changed())
++				return;
++			const std::string arg = d.substr(0, 4) + "-" + d.substr(4, 2) + "-" + d.substr(6, 2) + " " +
++				Utils::String::format("%02d:%02d", hour->getSelected(), minute->getSelected());
++			if (runSystemCommand("sudo -n /usr/local/sbin/ga36-settime '" + arg + "'", "", nullptr) != 0)
++				window->pushGui(new GuiMsgBox(window, _("SETTING THE TIME FAILED")));
++		});
++		window->pushGui(dt);
++	});
++
++	s->addEntry(_("VERSION AND BOARD INFO"), true, [window] {
++		std::string model = Utils::FileSystem::readAllText("/proc/device-tree/model");
++		model = Utils::String::trim(model.c_str()); // the device tree string ends in a NUL
++		struct utsname u;
++		const std::string kernel = uname(&u) == 0 ? u.release : "?";
++		struct statvfs fs;
++		const std::string roms = statvfs("/roms", &fs) == 0 ?
++			Utils::String::format("%.1f GB", (double)fs.f_bavail * fs.f_frsize / 1e9) : "?";
++		window->pushGui(new GuiMsgBox(window,
++			_("VERSION") + ": " + Utils::String::trim(Utils::FileSystem::readAllText("/etc/debianator-version")) + "\n" +
++			_("BOARD") + ": " + model + "\n" +
++			_("KERNEL") + ": " + kernel + "\n" +
++			_("FREE ON ROMS") + ": " + roms));
++	});
++
++	s->addEntry(_("BACK UP SAVES"), true, [window] {
++		window->pushGui(new GuiMsgBox(window, _("BACK UP ALL SAVES TO THE ROMS CARD?"), _("YES"), [window] {
++			// ga36-backup prints one line: the new folder, or what went wrong.
++			window->pushGui(new GuiMsgBox(window, getShOutput("/usr/local/bin/ga36-backup")));
++		}, _("NO"), nullptr));
++	});
++
++	mWindow->pushGui(s);
++}
++
+ void GuiMenu::openDisplaySettings()
+ {
+ 	// Brightness
+diff --git a/es-app/src/guis/GuiMenu.h b/es-app/src/guis/GuiMenu.h
+index 37b5fcf..bae0957 100644
+--- a/es-app/src/guis/GuiMenu.h
++++ b/es-app/src/guis/GuiMenu.h
+@@ -43,6 +43,7 @@ private:
+ 
+ 	void createInputTextRow(GuiSettings *gui, std::string title, const char *settingsID, bool password);
+ 	void openDisplaySettings();
++	void openGa36Tools();
+ 
+ 	MenuComponent mMenu;
+ 	TextComponent mVersion;

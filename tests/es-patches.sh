@@ -1,7 +1,7 @@
 #!/bin/sh
 # The ES tree carries the GA36 patches: no libgo2, the AXP battery, the Headphone mixer, a backlight floor, no ArkOS
-# shell calls in the main menu, no crash on an empty time zone or scraper list, and the image version in the
-# menu.
+# shell calls in the main menu, no crash on an empty time zone or scraper list, the image version in the menu and the
+# GA36 tools under OPTIONS.
 # Run: ./build.sh run tests/es-patches.sh
 set -eu
 s=out/src/emulationstation
@@ -19,5 +19,9 @@ grep -q 'sudo -n /usr/local/sbin/ga36-settz' "$m" || bad "time zone not set thro
 grep -q 'openScraperSettings(); }, "iconScraper"' "$m" && bad "SCRAPER still in the main menu"
 grep -q 'text.plymouth' "$m" && bad "version line reads the Plymouth theme"
 grep -q '/etc/debianator-version' "$m" || bad "version line does not read /etc/debianator-version"
+grep -q 'openGa36Tools' "$m" || bad "OPTIONS does not open the GA36 tools"
+grep -q 'new GuiTools' "$m" && bad "OPTIONS still opens GuiTools"
+grep -q 'sudo -n /usr/local/sbin/ga36-settime' "$m" || bad "no DATE AND TIME through ga36-settime"
+grep -q '/usr/local/bin/ga36-backup' "$m" || bad "no BACK UP SAVES through ga36-backup"
 [ $fail = 0 ] && echo PASS
 exit $fail
