@@ -2,3 +2,7 @@
 ga36 ALL=(root) NOPASSWD: /usr/sbin/shutdown
 # ga36-vcmi, run by ES as ga36, starts the unit that swaps ES for Heroes 3.
 ga36 ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block ga36-vcmi.service
+# ES, as ga36, sets the clock and the RTC from OPTIONS > DATE AND TIME.
+ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settime
+# ES, as ga36, sets the time zone from ADVANCED SETTINGS > TIMEZONE.
+ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settz

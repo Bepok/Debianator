@@ -20,7 +20,7 @@ for p in usr/local/lib/emulationstation/emulationstation usr/local/lib/libretro/
 	etc/systemd/system/multi-user.target.wants/ga36-roms.service usr/local/sbin/ga36-roms-part \
 	etc/systemd/system/getty.target.wants/serial-getty@ttyGS0.service var/log/journal/ home/ga36/ roms/ \
 	etc/systemd/system/timers.target.wants/ga36-lowbat.timer usr/lib/systemd/system-sleep/ga36-alsa etc/systemd/logind.conf.d/ga36.conf \
-	etc/triggerhappy/triggers.d/ga36.conf usr/sbin/thd usr/local/sbin/ga36-charge; do
+	etc/triggerhappy/triggers.d/ga36.conf usr/sbin/thd usr/local/sbin/ga36-charge usr/sbin/hwclock; do
 	has "$p" || bad "$p missing"
 done
 file etc/emulationstation/es_input.cfg > "$t/input.cfg" 2>/dev/null || true
@@ -85,7 +85,12 @@ done
 echo "$u" | grep -q '^Environment="SDL_GAMECONTROLLERCONFIG=19008d50010000000100000000010000,GA36 Gamepad,' || bad "no SDL pad mapping"
 has etc/systemd/system/multi-user.target.wants/ga36-vcmi.service && bad "ga36-vcmi.service enabled"
 file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block ga36-vcmi.service' || bad "sudo rule for ga36-vcmi"
-[ "$(file etc/sudoers.d/ga36 | grep -c NOPASSWD)" = 2 ] || bad "sudoers drop-in must hold exactly the shutdown and ga36-vcmi rules"
+file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settime' || bad "sudo rule for ga36-settime"
+file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settz' || bad "sudo rule for ga36-settz"
+[ "$(file etc/sudoers.d/ga36 | grep -c NOPASSWD)" = 4 ] || bad "sudoers drop-in must hold exactly the shutdown, ga36-vcmi, ga36-settime and ga36-settz rules"
+for p in usr/local/sbin/ga36-settime usr/local/sbin/ga36-settz usr/local/bin/timezones usr/local/bin/ga36-backup; do
+	owner "$p" | grep -q '^-rwxr-xr-x 0/0$' || bad "$p not a root-owned 0755 file"
+done
 grep -q '^BTN_START+KEY_FN	1	/usr/bin/systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service$' "$t/thd.conf" || bad "thd: no FN+Start for VCMI"
 file etc/tmpfiles.d/ga36-cpufreq.conf | grep -q '^z .*/scaling_governor 0664 root ga36 ' || bad "governor not writable by ga36"
 ra=$(file home/ga36/.config/retroarch/retroarch.cfg 2>/dev/null || true)

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Usage: timezones available|current|setrepo
+# The time zone source ES-fcamod calls for ADVANCED SETTINGS > TIMEZONE. ES reads it with getShOutput, which drops the
+# last byte of every 255-byte chunk, so the list is one zone per line, each ending in the comma ES splits on. The zones
+# are the ones in tzdata.zi, as timedatectl list-timezones gives them. setrepo is an ArkOS hook with nothing to do here.
+set -eu
+case ${1:-} in
+available) awk '$1 == "Z" {print $2 ","} $1 == "L" {print $3 ","}' /usr/share/zoneinfo/tzdata.zi | sort ;;
+current)
+	z=$(readlink /etc/localtime || true)
+	case $z in */zoneinfo/*) echo "${z#*/zoneinfo/}" ;; *) echo Etc/UTC ;; esac
+	;;
+setrepo) ;;
+*) echo "usage: timezones available|current|setrepo" >&2; exit 2 ;;
+esac

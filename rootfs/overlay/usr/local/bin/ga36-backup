@@ -1,0 +1,26 @@
+#!/bin/sh
+# Usage: ga36-backup [ROMS_DIR]
+# Copies every game's saves on the ROMS partition (default /roms) into a new folder under backups/: RetroArch saves and
+# states for all cores, PPSSPP's included (saves/), and Heroes 3 (heroes3/Saves). Run by ES as ga36 (OPTIONS > BACK UP
+# SAVES). Prints exactly one line, which ES shows as it is: the new folder, or what went wrong (exit 1).
+set -u
+r=${1:-/roms}
+fail() { echo "$1"; exit 1; }
+srcs=
+for s in saves heroes3/Saves; do
+	[ -d "$r/$s" ] && srcs="$srcs $s"
+done
+[ -n "$srcs" ] || fail "No saves found"
+mkdir -p "$r/backups" || fail "Backup failed: cannot create $r/backups"
+d=$r/backups/$(date +%Y-%m-%d-%H%M%S)
+n=$d i=1
+# Never merge into an earlier backup: a second run in the same second gets its own folder.
+until mkdir "$n" 2> /dev/null; do
+	i=$((i + 1))
+	[ $i -le 9 ] || fail "Backup failed: cannot create $d"
+	n=$d-$i
+done
+for s in $srcs; do
+	mkdir -p "$n/$(dirname "$s")" && cp -R "$r/$s" "$n/$s" || fail "Backup failed while copying $s (is the card full?)"
+done
+echo "$n"

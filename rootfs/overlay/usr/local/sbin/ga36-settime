@@ -1,0 +1,14 @@
+#!/bin/sh
+# Usage: ga36-settime 'YYYY-MM-DD HH:MM'
+# Sets the system clock and writes it to the RTC, which keeps counting while the device is off. Run by ES through sudo
+# (OPTIONS > DATE AND TIME). The A33 RTC holds 1970 to 2033 only, so other years are refused.
+set -eu
+usage() { echo "usage: ga36-settime 'YYYY-MM-DD HH:MM' (years 1970 to 2033)" >&2; exit 2; }
+[ $# = 1 ] || usage
+case $1 in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]\ [0-9][0-9]:[0-9][0-9]) ;; *) usage ;; esac
+y=${1%%-*}
+[ "$y" -ge 1970 ] && [ "$y" -le 2033 ] || usage
+# date -d accepts some out-of-range values (24:00 is the next day): only a time that reads back unchanged is valid.
+[ "$(date -d "$1" '+%Y-%m-%d %H:%M' 2>/dev/null)" = "$1" ] || usage
+date -s "$1" > /dev/null
+hwclock -w --utc

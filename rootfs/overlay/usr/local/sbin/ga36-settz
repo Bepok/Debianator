@@ -1,0 +1,9 @@
+#!/bin/sh
+# Usage: ga36-settz ZONE
+# Points /etc/localtime at a time zone. Run by ES through sudo (ADVANCED SETTINGS > TIMEZONE). ZONE must be one of the
+# zones timezones lists, which leaves out files under /usr/share/zoneinfo that are not zones (localtime, leapseconds).
+set -eu
+usage() { echo "usage: ga36-settz ZONE (one of: timezones available)" >&2; exit 2; }
+[ $# = 1 ] && [ -n "$1" ] || usage
+"$(dirname "$0")/../bin/timezones" available | grep -qxF "$1," || usage
+ln -sf "/usr/share/zoneinfo/$1" /etc/localtime
