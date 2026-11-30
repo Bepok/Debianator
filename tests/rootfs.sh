@@ -56,6 +56,8 @@ file etc/locale.conf | grep -qx LANG=C.UTF-8 || bad "locale.conf"
 file etc/hosts 2>/dev/null | grep -qx "127.0.1.1	$(file etc/hostname)" || bad "hosts has no 127.0.1.1 line for the hostname"
 file etc/systemd/zram-generator.conf | grep -qx 'zram-size = 256' || bad "zram size"
 file etc/debianator-version 2>/dev/null | grep -qx 'v[0-9].*\|[0-9a-f]\{7,\}.*' || bad "no image version"
+# ES shows the file as it is (its trim keeps a newline), so the version has no trailing newline.
+[ "$(file etc/debianator-version 2>/dev/null | wc -l)" = 0 ] || bad "image version ends in a newline"
 a=$(file var/lib/alsa/asound.state)
 echo "$a" | grep -A4 "name 'AIF1 DA0 Playback Volume'" | grep -q 'value.0 160' || bad "AIF1 DA0 not 0 dB"
 echo "$a" | grep -A4 "name 'AIF1 DA0 Stereo Playback Route'" | grep -q "value.0 'Reverse Stereo'" || bad "stereo not reversed"

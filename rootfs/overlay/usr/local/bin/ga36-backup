@@ -21,6 +21,10 @@ until mkdir "$n" 2> /dev/null; do
 	n=$d-$i
 done
 for s in $srcs; do
-	mkdir -p "$n/$(dirname "$s")" && cp -R "$r/$s" "$n/$s" || fail "Backup failed while copying $s (is the card full?)"
+	# A partial folder would look like a backup and keep the space on a full card.
+	mkdir -p "$n/$(dirname "$s")" && cp -R "$r/$s" "$n/$s" || {
+		rm -rf "$n"
+		fail "Backup failed while copying $s (is the card full?)"
+	}
 done
 echo "$n"

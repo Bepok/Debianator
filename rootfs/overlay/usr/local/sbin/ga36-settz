@@ -5,5 +5,7 @@
 set -eu
 usage() { echo "usage: ga36-settz ZONE (one of: timezones available)" >&2; exit 2; }
 [ $# = 1 ] && [ -n "$1" ] || usage
+# Only zone-name characters: a newline would let grep match a second, valid line.
+case $1 in *[!A-Za-z0-9_+/-]*) usage ;; esac
 "$(dirname "$0")/../bin/timezones" available | grep -qxF "$1," || usage
 ln -sf "/usr/share/zoneinfo/$1" /etc/localtime

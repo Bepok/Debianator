@@ -13,8 +13,8 @@ mkdir -p "$r/etc/emulationstation/themes"
 cp -r out/src/es-theme-carbon "$r/etc/emulationstation/themes/carbon"
 rm -rf "$r/etc/emulationstation/themes/carbon/.git"
 chmod 0440 "$r/etc/sudoers.d/ga36"
-# Shown by ES (main menu version line, OPTIONS > VERSION AND BOARD INFO).
-printf '%s\n' "${VERSION:-dev}" > "$r/etc/debianator-version"
+# Shown by ES (main menu version line, OPTIONS > VERSION AND BOARD INFO) as it is, so no trailing newline.
+printf '%s' "${VERSION:-dev}" > "$r/etc/debianator-version"
 chroot "$r" useradd -m -u 1000 -U -G video,render,input,audio -s /bin/bash ga36
 mkdir -p "$r/roms" "$r/var/log/journal"
 chown 1000:1000 "$r/roms"
