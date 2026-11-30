@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Bepok <wojtekjakubiszyn@gmail.com>
 Date: Thu, 15 Oct 2026 01:12:11 +0200
-Subject: [PATCH 4/5] Use the Headphone mixer for volume
+Subject: [PATCH 4/9] Use the Headphone mixer for volume
 
 ---
  es-core/src/Settings.cpp | 2 +-

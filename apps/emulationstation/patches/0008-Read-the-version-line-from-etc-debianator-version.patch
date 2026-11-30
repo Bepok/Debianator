@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bepok <wojtekjakubiszyn@gmail.com>
+Date: Mon, 30 Nov 2026 12:15:09 +0100
+Subject: [PATCH 8/9] Read the version line from /etc/debianator-version
+
+---
+ es-app/src/guis/GuiMenu.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
+index a757510..e6a0d2a 100644
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -85,7 +85,7 @@ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(win
+ 
+ 	addEntry(_("BAT") + ": " + std::to_string(queryBatteryInformation(true).level) + "% | " + _("SND") + ": " + std::to_string(VolumeControl::getInstance()->getVolume()) + "% | " + _("BRT") + ": " + std::to_string(ApiSystem::getInstance()->getBrightnessLevel()) + "%", false, [this] {  });
+ 
+-	addEntry(_("Distro Version") + ": " + std::string(getShOutput(R"(cat /usr/share/plymouth/themes/text.plymouth | grep title | cut -c 7-50)")), false, [this] {  });
++	addEntry(_("Distro Version") + ": " + Utils::String::trim(Utils::FileSystem::readAllText("/etc/debianator-version")), false, [this] {  });
+ 
+ 	addChild(&mMenu);
+ 	addVersionInfo();

@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bepok <wojtekjakubiszyn@gmail.com>
+Date: Mon, 30 Nov 2026 12:14:45 +0100
+Subject: [PATCH 6/9] Skip the time zone save when the list is empty
+
+---
+ es-app/src/guis/GuiMenu.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
+index 730fa5e..284c760 100644
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -1715,9 +1715,12 @@ void GuiMenu::openOtherSettings()
+ 	}
+ 	s->addWithLabel(_("TIMEZONE"), es_timezones);
+ 	s->addSaveFunc([es_timezones, this] {
++		// An empty list (no timezones script) has no selection, and getSelected() would throw.
++		if (!es_timezones->hasSelection())
++			return;
+ 		if (es_timezones->changed()) {
+ 			std::string selectedTimezone = es_timezones->getSelected();
+-			runSystemCommand("sudo ln -sf /usr/share/zoneinfo/" + selectedTimezone + " /etc/localtime", "", nullptr);
++			runSystemCommand("sudo -n /usr/local/sbin/ga36-settz '" + selectedTimezone + "'", "", nullptr);
+ 			std::string setRepo = std::string(getShOutput(R"(/usr/local/bin/timezones setrepo)"));
+ 			if (!setRepo.empty())
+ 			  mWindow->displayNotificationMessage(setRepo);

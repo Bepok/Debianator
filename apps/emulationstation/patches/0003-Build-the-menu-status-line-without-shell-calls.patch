@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Bepok <wojtekjakubiszyn@gmail.com>
 Date: Thu, 15 Oct 2026 01:12:11 +0200
-Subject: [PATCH 3/5] Build the menu status line without shell calls
+Subject: [PATCH 3/9] Build the menu status line without shell calls
 
 ---
  es-app/src/guis/GuiMenu.cpp | 2 +-

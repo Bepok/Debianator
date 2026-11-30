@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Bepok <wojtekjakubiszyn@gmail.com>
 Date: Thu, 15 Oct 2026 01:12:11 +0200
-Subject: [PATCH 2/5] Find batteries whose name contains battery
+Subject: [PATCH 2/9] Find batteries whose name contains battery
 
 ---
  es-core/src/platform.cpp | 2 +-

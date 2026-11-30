@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bepok <wojtekjakubiszyn@gmail.com>
+Date: Mon, 30 Nov 2026 12:14:51 +0100
+Subject: [PATCH 7/9] Hide the scraper menu
+
+---
+ es-app/src/guis/GuiMenu.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
+index 284c760..a757510 100644
+--- a/es-app/src/guis/GuiMenu.cpp
++++ b/es-app/src/guis/GuiMenu.cpp
+@@ -66,7 +66,8 @@ GuiMenu::GuiMenu(Window* window, bool animate) : GuiComponent(window), mMenu(win
+ 			break;
+ 		}
+ 		
+-		addEntry(_("SCRAPER"), true, [this] { openScraperSettings(); }, "iconScraper");
++		// No SCRAPER: the build has no scraper API keys, so its list is empty and opening it crashed, and the device
++		// has no network.
+ 
+ #if WIN32
+ 		addEntry(_("DOWNLOADS AND UPDATES"), true, [this] { openUpdateSettings(); }, "iconUpdates");
