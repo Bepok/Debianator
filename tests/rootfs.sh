@@ -48,6 +48,9 @@ for g in video render input audio; do
 	file etc/group | grep -q "^$g:.*[:,]ga36\(,\|$\)" || bad "ga36 not in $g"
 done
 file etc/fstab | grep -q '^PARTUUID=47413336-02 / ext4 ' || bad "fstab root"
+# Without a fixed size systemd queries it over ttyGS0 and, with no USB cable, holds up EmulationStation's start.
+g=$(file etc/systemd/system/serial-getty@ttyGS0.service.d/autologin.conf)
+echo "$g" | grep -qx 'TTYRows=24' && echo "$g" | grep -qx 'TTYColumns=80' || bad "ttyGS0 getty has no fixed TTY size"
 file etc/locale.conf | grep -qx LANG=C.UTF-8 || bad "locale.conf"
 # sudo resolves the hostname; without this line every sudo call warns "unable to resolve host".
 file etc/hosts 2>/dev/null | grep -qx "127.0.1.1	$(file etc/hostname)" || bad "hosts has no 127.0.1.1 line for the hostname"
