@@ -22,6 +22,7 @@ follow [Install](#install).
 - A charge screen with the battery level when the charger is plugged in while the console is off.
 - Saves and save states on the `ROMS` partition, kept when you update with `dd` (see [Install](#install)).
 - Runs from the SD card only: the stock card and the console itself are not changed.
+- Two menu themes, carbon (the default) and epicnoir, and your own: ArkOS themes work (see [FAQ](#faq)).
 - Under the hood: mainline Linux 6.18 LTS and U-Boot, Debian trixie armhf, EmulationStation (fcamod), RetroArch.
 
 | System | ROM folder | File types | Core |
@@ -141,6 +142,14 @@ FN+Start quits, FN+R1 and FN+L1 save and load a state, FN+X opens the RetroArch 
 The A33 (four Cortex-A7 cores at 1.2 GHz) is at the bottom of what these systems need. DOS runs at the speed of a
 486; N64 and PSP vary by game. Measurements and tips are under [Systems](#systems).
 
+**How do I add a theme?**
+Any EmulationStation theme made for ArkOS works, nes-box for example. On a PC, copy the theme's folder into `themes`
+on the `ROMS` partition: the folder that holds `theme.xml`, not a folder around it (a downloaded zip often adds one
+level, as in `es-theme-nes-box-master/es-theme-nes-box`). Put the card back, then in ES press Start, UI SETTINGS,
+THEME and pick the folder's name. On a 4 GB card, which has no `ROMS` partition, the folder is `/roms/themes` on the
+system partition. A large theme can make the menus slow on this console's 512 MiB; the same THEME row switches back to
+carbon.
+
 **How do I add DOS games or Heroes 3?**
 See [Systems](#systems).
 
@@ -195,6 +204,9 @@ trixie; their sources are at <https://sources.debian.org/>.
 ## Licence
 
 GPL-2.0, see [`LICENSE`](LICENSE).
+
+The bundled themes are by their authors and come unchanged: [carbon](https://github.com/RetroPie/es-theme-carbon) and
+[epicnoir](https://github.com/c64-dev/es-theme-epicnoir), both under CC BY-NC-SA (see each theme's readme).
 
 **No games, BIOS files or game data are included**, in this repository or in the release images, and none will be.
 The image is the system and the emulators only. Use games, BIOS files and game data (such as the Heroes 3 files) only
