@@ -15,7 +15,8 @@ file() { tar -xOf "$r" "./$1"; }
 
 for p in usr/local/lib/emulationstation/emulationstation usr/local/lib/libretro/pcsx_rearmed_libretro.so \
 	usr/bin/retroarch usr/lib/arm-linux-gnueabihf/libGL.so.1 usr/lib/arm-linux-gnueabihf/libretro/nestopia_libretro.so \
-	usr/lib/arm-linux-gnueabihf/libretro/gambatte_libretro.so etc/emulationstation/themes/carbon/readme.txt etc/emulationstation/es_input.cfg \
+	usr/lib/arm-linux-gnueabihf/libretro/gambatte_libretro.so etc/emulationstation/themes/carbon/readme.txt etc/emulationstation/themes/epicnoir/theme.xml \
+	etc/emulationstation/es_input.cfg \
 	etc/systemd/system/multi-user.target.wants/emulationstation.service \
 	etc/systemd/system/multi-user.target.wants/ga36-roms.service usr/local/sbin/ga36-roms-part \
 	etc/systemd/system/getty.target.wants/serial-getty@ttyGS0.service var/log/journal/ home/ga36/ roms/ \
@@ -32,7 +33,8 @@ grep -q "^KEY_VOLUMEDOWN+KEY_FN" "$t/thd.conf" || bad "thd: no KEY_VOLUMEDOWN+KE
 grep -q "^KEY_FN+" "$t/thd.conf" && bad "thd: KEY_FN+ order is not valid"
 file etc/fstab | grep -q '^LABEL=ROMS /roms exfat ' || bad "fstab ROMS"
 file etc/systemd/system/ga36-roms.service | grep ^ExecStart= | sed -n 2,3p | tr "\n" " " | grep -q "^ExecStart=-/usr/sbin/fsck.exfat -p /dev/mmcblk0p3 ExecStart=-/bin/mount /roms " || bad "ga36-roms fsck then tolerant mount"
-for p in usr/bin/gcc usr/bin/cmake etc/emulationstation/themes/carbon/.git/; do
+for p in usr/bin/gcc usr/bin/cmake etc/emulationstation/themes/carbon/.git/ etc/emulationstation/themes/epicnoir/.git/ \
+	etc/emulationstation/themes/epicnoir/.DS_Store; do
 	has "$p" && bad "$p present"
 done
 # The Debian RetroArch build must carry the KMS/GBM context (video_driver gl without X11).

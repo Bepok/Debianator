@@ -12,6 +12,8 @@ ln -s $d/nestopia_libretro.so $d/gambatte_libretro.so "$r/usr/local/lib/libretro
 mkdir -p "$r/etc/emulationstation/themes"
 cp -r out/src/es-theme-carbon "$r/etc/emulationstation/themes/carbon"
 rm -rf "$r/etc/emulationstation/themes/carbon/.git"
+cp -r out/src/es-theme-epicnoir "$r/etc/emulationstation/themes/epicnoir"
+rm -rf "$r/etc/emulationstation/themes/epicnoir/.git" "$r/etc/emulationstation/themes/epicnoir/.DS_Store"
 chmod 0440 "$r/etc/sudoers.d/ga36"
 # Shown by ES (main menu version line, OPTIONS > VERSION AND BOARD INFO) as it is, so no trailing newline.
 printf '%s' "${VERSION:-dev}" > "$r/etc/debianator-version"
