@@ -43,6 +43,12 @@ readelf -d "$t/retroarch" | grep -q 'libgbm\.so\.1' || bad "retroarch does not l
 [ "$(owner usr/local/lib/emulationstation/emulationstation)" = "-rwxr-xr-x 0/0" ] || bad "ES not root-owned 755"
 [ "$(owner etc/sudoers.d/ga36)" = "-r--r----- 0/0" ] || bad "sudoers drop-in not root 0440"
 [ "$(owner home/ga36/ | cut -d' ' -f2)" = 1000/1000 ] || bad "home not owned by ga36"
+# Player themes: ES reads ~/.emulationstation/themes, a link to the ROMS folder ga36-roms-dirs makes.
+awk '$6 == "./home/ga36/.emulationstation/themes" && $1 ~ /^l/ && $8 == "/roms/themes" {f=1} END {exit !f}' "$t/list" \
+	|| bad "themes link"
+for p in home/ga36/.emulationstation/ home/ga36/.emulationstation/themes; do
+	[ "$(owner $p | cut -d' ' -f2)" = 1000/1000 ] || bad ".emulationstation owner: $p"
+done
 for d in ./ etc/ usr/ usr/local/ var/; do
 	[ "$(owner "${d#./}")" = "drwxr-xr-x 0/0" ] || bad "$d not root 755"
 done
