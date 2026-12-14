@@ -148,7 +148,8 @@ on the `ROMS` partition: the folder that holds `theme.xml`, not a folder around 
 level, as in `es-theme-nes-box-master/es-theme-nes-box`). Put the card back, then in ES press Start, UI SETTINGS,
 THEME and pick the folder's name. On a 4 GB card, which has no `ROMS` partition, the folder is `/roms/themes` on the
 system partition. A large theme can make the menus slow on this console's 512 MiB; the same THEME row switches back to
-carbon.
+carbon. If the menus do not come back after you pick a theme, delete that theme's folder from `themes` on a PC: the
+console then starts with the first theme by name.
 
 **How do I add DOS games or Heroes 3?**
 See [Systems](#systems).

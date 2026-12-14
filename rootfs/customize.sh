@@ -18,8 +18,9 @@ chmod 0440 "$r/etc/sudoers.d/ga36"
 # Shown by ES (main menu version line, OPTIONS > VERSION AND BOARD INFO) as it is, so no trailing newline.
 printf '%s' "${VERSION:-dev}" > "$r/etc/debianator-version"
 chroot "$r" useradd -m -u 1000 -U -G video,render,input,audio -s /bin/bash ga36
-# ES lists the theme sets in ~/.emulationstation/themes too: players put theirs in ROMS/themes.
-mkdir "$r/home/ga36/.emulationstation"
+# ES lists the theme sets in ~/.emulationstation/themes too: players put theirs in ROMS/themes. es_settings.cfg (from
+# /etc/skel) picks carbon: without it ES takes the first set by name, which a player theme can be.
+mkdir -p "$r/home/ga36/.emulationstation"
 ln -s /roms/themes "$r/home/ga36/.emulationstation/themes"
 chown -h 1000:1000 "$r/home/ga36/.emulationstation" "$r/home/ga36/.emulationstation/themes"
 mkdir -p "$r/roms" "$r/var/log/journal"

@@ -46,7 +46,10 @@ readelf -d "$t/retroarch" | grep -q 'libgbm\.so\.1' || bad "retroarch does not l
 # Player themes: ES reads ~/.emulationstation/themes, a link to the ROMS folder ga36-roms-dirs makes.
 awk '$6 == "./home/ga36/.emulationstation/themes" && $1 ~ /^l/ && $8 == "/roms/themes" {f=1} END {exit !f}' "$t/list" \
 	|| bad "themes link"
-for p in home/ga36/.emulationstation/ home/ga36/.emulationstation/themes; do
+# Carbon is picked explicitly: with no ThemeSet, ES takes the first set by name, which a player theme can be.
+file home/ga36/.emulationstation/es_settings.cfg 2>/dev/null | grep -q '<string name="ThemeSet" value="carbon" />' \
+	|| bad "es_settings.cfg does not pick carbon"
+for p in home/ga36/.emulationstation/ home/ga36/.emulationstation/themes home/ga36/.emulationstation/es_settings.cfg; do
 	[ "$(owner $p | cut -d' ' -f2)" = 1000/1000 ] || bad ".emulationstation owner: $p"
 done
 for d in ./ etc/ usr/ usr/local/ var/; do
