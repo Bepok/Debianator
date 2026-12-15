@@ -78,11 +78,43 @@ es=$(file etc/emulationstation/es_systems.cfg)
 for c in $(echo "$es" | sed -n 's:.*-L \([^ ]*\) .*:\1:p'); do
 	has "${c#/}" || bad "es_systems core $c missing"
 done
-[ "$(echo "$es" | grep -c '<system>')" = 14 ] || bad "es_systems does not list 14 systems"
+[ "$(echo "$es" | grep -c '<system>')" = 15 ] || bad "es_systems does not list 15 systems"
 echo "$es" | grep -A3 '<name>pc</name>' | grep '<extension>' | tr ' <>' '\n\n\n' > "$t/pcext"
 for e in .zip .ZIP .dosz .DOSZ .exe .EXE .com .COM .bat .BAT .conf .CONF; do grep -qx -- "$e" "$t/pcext" || bad "DOS extension $e missing"; done
-echo "$es" | grep '<command>' | grep -v '<command>ga36-retroarch ' | grep -qv '<command>ga36-vcmi %ROM%<' &&
-	bad "es_systems command not through ga36-retroarch or ga36-vcmi"
+echo "$es" | grep '<command>' | grep -v '<command>ga36-retroarch ' | grep -v '<command>ga36-vcmi %ROM%<' |
+	grep -qv '<command>ga36-love %ROM%<' && bad "es_systems command not through ga36-retroarch, ga36-vcmi or ga36-love"
+# LÖVE games: .love files in ROMS/love2d, run by ga36-love (docs/specs/2026-12-15-love-design.md).
+echo "$es" | grep -A7 '<name>love2d</name>' | tr -d '\t' > "$t/love.sys"
+for l in '<fullname>LÖVE</fullname>' '<path>/roms/love2d</path>' '<extension>.love .LOVE</extension>' \
+	'<command>ga36-love %ROM%</command>' '<platform>love</platform>' '<theme>love</theme>'; do
+	grep -qxF "$l" "$t/love.sys" || bad "love2d system lacks $l"
+done
+echo "$es" | grep -o '<name>[^<]*</name>' | tail -2 | head -1 | grep -qx '<name>love2d</name>' || bad "love2d not just before heroes3"
+for p in usr/bin/love usr/local/bin/gptokeyb usr/local/share/ga36-love/main.lua usr/local/share/ga36-love/conf.lua \
+	usr/local/share/ga36-love/ga36_fit.lua usr/local/share/ga36-love/default.gptk etc/udev/rules.d/70-ga36-uinput.rules; do
+	has "$p" || bad "$p missing"
+done
+for p in usr/local/bin/ga36-love usr/local/sbin/ga36-quit; do
+	[ "$(owner $p)" = "-rwxr-xr-x 0/0" ] || bad "$p not a root-owned 0755 file"
+done
+file etc/udev/rules.d/70-ga36-uinput.rules | grep -v '^#' | grep 'KERNEL=="uinput"' | grep 'GROUP="input"' |
+	grep -q 'MODE="0660"' || bad "uinput not group input 0660"
+file usr/local/share/ga36-love/default.gptk > "$t/gptk"
+for l in 'back = esc' 'start = enter' 'a = x' 'b = z' 'x = c' 'y = a' 'up = up' 'down = down' 'left = left' 'right = right' \
+	'left_analog_up = w' 'left_analog_down = s' 'left_analog_left = a' 'left_analog_right = d' \
+	'right_analog_up = mouse_movement_up' 'right_analog_down = mouse_movement_down' \
+	'right_analog_left = mouse_movement_left' 'right_analog_right = mouse_movement_right' \
+	'l3 = mouse_right' 'r3 = mouse_left' 'l1 = rightshift' 'r1 = leftshift' 'l2 = home' 'r2 = end'; do
+	grep -qxF "$l" "$t/gptk" || bad "default.gptk lacks $l"
+done
+[ "$(file usr/local/share/ga36/gamecontrollerdb.txt)" = "$(file etc/systemd/system/ga36-vcmi.service |
+	sed -n 's/^Environment="SDL_GAMECONTROLLERCONFIG=\(.*\)"$/\1/p')" ] || bad "gamecontrollerdb.txt differs from the VCMI mapping"
+file usr/local/bin/ga36-love > "$t/ga36-love"
+for l in 'XDG_DATA_HOME=/roms/saves' 'SDL_VIDEODRIVER=kmsdrm' 'SDL_GAMECONTROLLERCONFIG_FILE=' 'love /usr/local/share/ga36-love' 'trap'; do
+	grep -qF "$l" "$t/ga36-love" || bad "ga36-love lacks $l"
+done
+sh -n "$t/ga36-love" || bad "ga36-love is not valid sh"
+grep -n '\$1' "$t/ga36-love" | grep -v '"\$1"' | grep -qv '"\${1%\.\*}\.gptk"' && bad "ga36-love uses \$1 unquoted"
 echo "$es" | grep -A6 '<name>heroes3</name>' | grep -q '<theme>ports</theme>' || bad "heroes3 not on the ports theme"
 has usr/local/bin/ga36-retroarch || bad "ga36-retroarch missing"
 # Heroes 3 runs as its own unit so ES can be stopped for the memory; ES comes back however VCMI ends.
@@ -104,7 +136,11 @@ file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/local/sbin/g
 for p in usr/local/sbin/ga36-settime usr/local/sbin/ga36-settz usr/local/bin/timezones usr/local/bin/ga36-backup; do
 	owner "$p" | grep -q '^-rwxr-xr-x 0/0$' || bad "$p not a root-owned 0755 file"
 done
-grep -q '^BTN_START+KEY_FN	1	/usr/bin/systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service$' "$t/thd.conf" || bad "thd: no FN+Start for VCMI"
+grep -q '^BTN_START+KEY_FN	1	/usr/local/sbin/ga36-quit$' "$t/thd.conf" || bad "thd: FN+Start does not run ga36-quit"
+file usr/local/sbin/ga36-quit > "$t/quit"
+for l in 'systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service' 'pkill -TERM -x love' 'sleep 2' 'pkill -KILL -x love'; do
+	grep -qF "$l" "$t/quit" || bad "ga36-quit lacks $l"
+done
 file etc/tmpfiles.d/ga36-cpufreq.conf | grep -q '^z .*/scaling_governor 0664 root ga36 ' || bad "governor not writable by ga36"
 ra=$(file home/ga36/.config/retroarch/retroarch.cfg 2>/dev/null || true)
 for kv in 'video_context_driver = "kms"' 'video_refresh_rate = "60.037600"' 'video_vsync = "true"' \

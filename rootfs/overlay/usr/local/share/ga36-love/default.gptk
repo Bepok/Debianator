@@ -1,0 +1,26 @@
+# Default gamepad layout for LÖVE games (ga36-love): gptokeyb's standard layout, but the right stick moves the mouse.
+# A GAME.gptk beside GAME.love is used instead; lines it leaves out keep gptokeyb's own defaults.
+back = esc
+start = enter
+a = x
+b = z
+x = c
+y = a
+l1 = rightshift
+l2 = home
+l3 = mouse_right
+r1 = leftshift
+r2 = end
+r3 = mouse_left
+up = up
+down = down
+left = left
+right = right
+left_analog_up = w
+left_analog_down = s
+left_analog_left = a
+left_analog_right = d
+right_analog_up = mouse_movement_up
+right_analog_down = mouse_movement_down
+right_analog_left = mouse_movement_left
+right_analog_right = mouse_movement_right

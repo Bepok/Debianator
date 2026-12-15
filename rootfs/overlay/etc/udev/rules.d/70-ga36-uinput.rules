@@ -1,0 +1,2 @@
+# gptokeyb (ga36-love, run as ga36, who is in input) makes its virtual keyboard and mouse through uinput.
+KERNEL=="uinput", GROUP="input", MODE="0660"

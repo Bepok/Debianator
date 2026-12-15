@@ -1,0 +1,20 @@
+#!/bin/sh
+# Usage: ga36-love GAME.love
+# Runs a LÖVE game for ES: the CPU at full speed, gptokeyb turning the gamepad into keys and a mouse (GAME.gptk beside
+# the game, else the default layout), saves in /roms/saves/love, and the scaling wrapper fitting the game to 640x480.
+# FN+Start (ga36-quit) ends love; gptokeyb and the governor are put back when it exits.
+set -eu
+g=/sys/devices/system/cpu/cpufreq/policy0/scaling_governor
+db=/usr/local/share/ga36/gamecontrollerdb.txt
+cfg="${1%.*}.gptk"
+[ -f "$cfg" ] || cfg=/usr/local/share/ga36-love/default.gptk
+export SDL_VIDEODRIVER=kmsdrm XDG_DATA_HOME=/roms/saves SDL_GAMECONTROLLERCONFIG_FILE=$db
+SDL_GAMECONTROLLERCONFIG=$(cat "$db")
+export SDL_GAMECONTROLLERCONFIG
+echo performance > $g
+gptokeyb -c "$cfg" &
+pad=$!
+trap 'kill $pad 2>/dev/null; echo schedutil > $g' EXIT
+s=0
+love /usr/local/share/ga36-love "$1" || s=$?
+exit $s

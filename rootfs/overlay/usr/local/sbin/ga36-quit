@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run by triggerhappy (as root) on FN+Start: ends whichever game is running outside RetroArch.
+# Heroes 3: VCMI answers SIGTERM (so a plain stop) with a quit dialog, so it is killed at once; only the main process,
+# because a cgroup-wide kill also kills the ExecStopPost that starts ES again. kill also leaves a start queued during
+# the ES handover alone.
+systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service 2>/dev/null
+# LÖVE: SIGTERM first, so a game that saves in love.quit keeps its save; a hung game is killed 2 s later. In the
+# background, so thd is not held up.
+if pkill -TERM -x love; then
+	(sleep 2; pkill -KILL -x love) &
+fi
+exit 0
