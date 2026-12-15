@@ -1,4 +1,4 @@
-# Build dependencies of ES fcamod and the libretro cores (scripts/build-apps.sh). Never installed in the rootfs.
+# Build dependencies of ES fcamod, the libretro cores and gptokeyb (scripts/build-apps.sh). Never installed in the rootfs.
 build-essential
 cmake
 git
@@ -8,6 +8,7 @@ libfreetype-dev
 libcurl4-openssl-dev
 libasound2-dev
 libsdl2-dev
+libevdev-dev
 libsdl2-mixer-dev
 rapidjson-dev
 libvlc-dev

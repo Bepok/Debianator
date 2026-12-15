@@ -18,6 +18,14 @@ fi
 [ -d "$a/usr/local/lib/emulationstation/resources" ] || bad "ES resources missing"
 ch=$a/usr/local/sbin/ga36-charge
 if [ -f "$ch" ]; then arm "$ch" || bad "ga36-charge is not armhf"; else bad "ga36-charge missing"; fi
+# gptokeyb turns the gamepad into keys and a mouse for LÖVE games.
+g=$a/usr/local/bin/gptokeyb
+if [ -f "$g" ]; then
+	arm "$g" || bad "gptokeyb is not armhf"
+	readelf -d "$g" | grep -q 'libSDL2-2.0.so.0' || bad "gptokeyb does not link SDL2"
+else
+	bad "gptokeyb missing"
+fi
 for c in snes9x2010 gpsp picodrive mednafen_pce_fast pcsx_rearmed dosbox_pure parallel_n64 ppsspp; do
 	so=$a/usr/local/lib/libretro/${c}_libretro.so
 	[ -f "$so" ] || { bad "$c missing"; continue; }

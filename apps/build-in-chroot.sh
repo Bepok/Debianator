@@ -34,7 +34,13 @@ cp -a /src/cross/. /stage/
 mkdir -p /stage/usr/local/sbin
 cc -O2 -Wall -Wextra -Werror -o /stage/usr/local/sbin/ga36-charge /src/ga36-charge.c
 
-for f in "$es/emulationstation" "$lr"/*.so /stage/usr/local/sbin/ga36-charge; do ldd "$f"; done | awk '/=> \//{print $3}' | sort -u > /tmp/libs
+# Gamepad-to-key mapper for LÖVE games (ga36-love).
+cmake -S /src/gptokeyb -B /tmp/gptokeyb -DCMAKE_BUILD_TYPE=Release -DENABLE_X11=OFF
+make -C /tmp/gptokeyb -j"$j"
+mkdir -p /stage/usr/local/bin
+cp /tmp/gptokeyb/gptokeyb /stage/usr/local/bin/
+
+for f in "$es/emulationstation" "$lr"/*.so /stage/usr/local/sbin/ga36-charge /stage/usr/local/bin/gptokeyb; do ldd "$f"; done | awk '/=> \//{print $3}' | sort -u > /tmp/libs
 while read -r lib; do
 	dpkg -S "$(realpath "$lib")" 2>/dev/null || dpkg -S "$lib"
 done < /tmp/libs > /tmp/owners

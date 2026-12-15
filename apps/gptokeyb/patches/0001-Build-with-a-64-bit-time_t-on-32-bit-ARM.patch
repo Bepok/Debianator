@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bepok <wojtekjakubiszyn@gmail.com>
+Date: Tue, 15 Dec 2026 02:35:58 +0100
+Subject: [PATCH] Build with a 64-bit time_t on 32-bit ARM
+
+Debian trixie armhf uses a 64-bit time_t, and there struct input_event
+has no time member. The timestamp is ignored by the kernel, so the
+event is zeroed instead of setting it.
+---
+ src/output_uinput.cpp | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/src/output_uinput.cpp b/src/output_uinput.cpp
+index 9f23a32..9fe89e1 100644
+--- a/src/output_uinput.cpp
++++ b/src/output_uinput.cpp
+@@ -96,14 +96,12 @@ void emit_quit_uinput()
+ 
+ void emit(int type, int code, int val)
+ {
+-    struct input_event ev;
++    /* zeroed: the kernel ignores the timestamp, and with a 64-bit time_t on 32-bit ARM it is no longer ev.time */
++    struct input_event ev = {};
+ 
+     ev.type = type;
+     ev.code = code;
+     ev.value = val;
+-    /* timestamp values below are ignored */
+-    ev.time.tv_sec = 0;
+-    ev.time.tv_usec = 0;
+ 
+     write(uinp_fd, &ev, sizeof(ev));
+ }
