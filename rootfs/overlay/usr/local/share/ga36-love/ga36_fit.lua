@@ -1,10 +1,11 @@
 -- Scaling maths of the LÖVE wrapper: no LÖVE calls, so tests/love-wrapper.sh runs it with plain LuaJIT.
 local fit = {}
 
--- Whether a game asking for a w x h window needs its picture scaled to the 640x480 screen. A resizable or fullscreen
--- game sizes itself to the window it gets, so it is left alone.
+-- Whether a game asking for a w x h window needs its picture scaled to the 640x480 screen. A fullscreen game, or one
+-- asking for the desktop size (0), sizes itself to the screen, so it is left alone. A resizable game is scaled like any
+-- other: the window is never resized here, and such a game may have read its size before asking for it.
 function fit.wanted(w, h, flags)
-	if flags.resizable or flags.fullscreen then return false end
+	if flags.fullscreen or w == 0 or h == 0 then return false end
 	return not (w == 640 and h == 480)
 end
 

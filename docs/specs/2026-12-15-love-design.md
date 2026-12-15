@@ -124,8 +124,10 @@ the governor, and ES redraws.
 - mounts the game's `.love` and runs the game's own `conf.lua` to learn the size it wants (default 800x600, as LÖVE),
   then runs the game's `main.lua` with the game's identity, so saves go where the game would put them;
 - decides per game (builder's call): the wanted size is the one from the game's `conf.lua` (default 800x600) and
-  any later `love.window.setMode`/`updateMode` call, which the wrapper intercepts; a game that sets `resizable` or
-  `fullscreen` is left alone, as it sizes itself to the window; a game smaller than 640x480 is scaled up;
+  any later `love.window.setMode`/`updateMode` call, which the wrapper intercepts; a game that sets `fullscreen` or
+  asks for the desktop size (0) is left alone, as it sizes itself to the screen; a `resizable` game is scaled like
+  any other, since the window is never resized and such a game may read its size before asking for it (Phibonacci
+  does); a game smaller than 640x480 is scaled up;
 - when the wanted size differs from 640x480, draws each frame of the game into a canvas of the wanted size and draws
   that canvas scaled to 640x480 with black bars, keeping the aspect ratio; when it matches, does nothing;
 - makes `love.graphics.getWidth/getHeight/getDimensions` and `love.window.getMode` report the wanted size to the

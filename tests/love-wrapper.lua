@@ -17,7 +17,9 @@ end
 
 wanted("800x600", 800, 600, {}, true)
 wanted("640x480", 640, 480, {}, false)
-wanted("resizable", 1280, 720, {resizable = true}, false)
+wanted("resizable", 1280, 720, {resizable = true}, true)
+wanted("resizable desktop size", 0, 0, {resizable = true}, false)
+wanted("desktop size", 0, 0, {}, false)
 wanted("fullscreen", 800, 600, {fullscreen = true}, false)
 wanted("320x240", 320, 240, {}, true)
 
