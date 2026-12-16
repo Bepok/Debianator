@@ -1,25 +1,31 @@
--- Runs the game conf.lua loaded. When the game wants another size than the 640x480 screen (ga36_fit.wanted), it
--- draws each frame into a canvas of its size, which is then drawn scaled to fit with black bars; the game is told its
--- own size and gets mouse and touch positions in it.
+-- Runs the game conf.lua loaded. When the game wants another size than the 640x480 screen (ga36_fit.wanted), "the
+-- screen" it draws on is a canvas of its size, which each present draws scaled to fit with black bars; the game is told
+-- its own size and gets mouse and touch positions in it. Hooking present, not love.run, keeps a game's own love.run
+-- scaled too.
 local fit = require("ga36_fit")
 local game = require("ga36_game")
 local lg, lw, lm = love.graphics, love.window, love.mouse
 local real = {
 	setMode = lw.setMode, updateMode = lw.updateMode, getMode = lw.getMode,
 	getWidth = lg.getWidth, getHeight = lg.getHeight, getDimensions = lg.getDimensions,
-	setCanvas = lg.setCanvas, getCanvas = lg.getCanvas,
+	setCanvas = lg.setCanvas, getCanvas = lg.getCanvas, present = lg.present, reset = lg.reset,
 	getPosition = lm.getPosition, getX = lm.getX, getY = lm.getY,
 }
 
-local scaled, canvas, scale, ox, oy, drawing
+local scaled, canvas, scale, ox, oy
+-- With a stencil buffer, as the real screen has one: love.graphics.stencil needs it.
+local function bind() real.setCanvas({canvas, stencil = true}) end
 local function resize()
+	local was = scaled
 	scaled = fit.wanted(game.width, game.height, game.flags)
 	if scaled then
 		canvas = lg.newCanvas(game.width, game.height)
 		canvas:setFilter("linear", "linear")
 		scale, ox, oy = fit.box(game.width, game.height, real.getWidth(), real.getHeight())
+		bind()
 	else
 		canvas = nil
+		if was then real.setCanvas() end
 	end
 end
 resize()
@@ -43,15 +49,56 @@ function lg.getWidth() if scaled then return game.width end return real.getWidth
 function lg.getHeight() if scaled then return game.height end return real.getHeight() end
 function lg.getDimensions() if scaled then return game.width, game.height end return real.getDimensions() end
 
--- Inside the game's draw, "back to the screen" means back to the game's canvas.
+-- "Back to the screen" means back to the game's canvas.
 function lg.setCanvas(...)
-	if drawing and scaled and (select("#", ...) == 0 or (...) == nil) then return real.setCanvas(canvas) end
+	if scaled and (select("#", ...) == 0 or (...) == nil) then return bind() end
 	return real.setCanvas(...)
 end
 function lg.getCanvas(...)
 	local c = real.getCanvas(...)
-	if drawing and c == canvas then return nil end
+	if scaled and c == canvas then return nil end
 	return c
+end
+function lg.reset()
+	real.reset()
+	if scaled then bind() end
+end
+
+-- LÖVE refuses these while a canvas is active: the game's canvas is set aside for them.
+local function unbound(t, name)
+	local f = t[name]
+	t[name] = function(...)
+		if not scaled or real.getCanvas() ~= canvas then return f(...) end
+		real.setCanvas()
+		local r = {f(...)}
+		bind()
+		return unpack(r)
+	end
+end
+unbound(love.event, "pump")
+unbound(love.event, "wait")
+unbound(lw, "setFullscreen")
+
+function lg.present()
+	if not scaled then return real.present() end
+	real.setCanvas()
+	lg.push("all")
+	real.reset()
+	lg.clear(0, 0, 0)
+	lg.setBlendMode("alpha", "premultiplied")
+	lg.draw(canvas, ox, oy, 0, scale, scale)
+	lg.pop()
+	real.present()
+	bind()
+end
+
+-- For the error handler (conf.lua): the error screen is drawn on the real screen at its real size.
+function game.unscale()
+	scaled = false
+	for k, f in pairs({setMode = real.setMode, updateMode = real.updateMode, getMode = real.getMode}) do lw[k] = f end
+	for _, k in ipairs({"getWidth", "getHeight", "getDimensions", "setCanvas", "getCanvas", "present", "reset"}) do
+		lg[k] = real[k]
+	end
 end
 
 local function to_game(x, y)
@@ -83,45 +130,5 @@ positional("touchpressed", true)
 positional("touchreleased", true)
 positional("touchmoved", true)
 
--- LÖVE 11's default love.run, with the draw step sent through the canvas when scaled.
-function love.run()
-	if love.load then love.load(love.arg.parseGameArguments(arg), arg) end
-	if love.timer then love.timer.step() end
-	local dt = 0
-	return function()
-		if love.event then
-			love.event.pump()
-			for name, a, b, c, d, e, f in love.event.poll() do
-				if name == "quit" then
-					if not love.quit or not love.quit() then return a or 0 end
-				end
-				love.handlers[name](a, b, c, d, e, f)
-			end
-		end
-		if love.timer then dt = love.timer.step() end
-		if love.update then love.update(dt) end
-		if lg and lg.isActive() then
-			lg.origin()
-			if scaled then real.setCanvas(canvas) end
-			lg.clear(lg.getBackgroundColor())
-			drawing = true
-			if love.draw then love.draw() end
-			drawing = false
-			if scaled then
-				real.setCanvas()
-				lg.push("all")
-				lg.origin()
-				lg.clear(0, 0, 0)
-				lg.setColor(1, 1, 1, 1)
-				lg.setBlendMode("alpha", "premultiplied")
-				lg.draw(canvas, ox, oy, 0, scale, scale)
-				lg.pop()
-			end
-			lg.present()
-		end
-		if love.timer then love.timer.sleep(0.001) end
-	end
-end
-
--- The game's main.lua last: its own love.run, if it has one, replaces the one above.
+-- The game's main.lua last.
 assert(love.filesystem.load("ga36_game/main.lua"))()
