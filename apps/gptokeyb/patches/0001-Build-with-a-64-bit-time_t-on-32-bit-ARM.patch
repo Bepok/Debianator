@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Bepok <wojtekjakubiszyn@gmail.com>
 Date: Tue, 15 Dec 2026 02:35:58 +0100
-Subject: [PATCH] Build with a 64-bit time_t on 32-bit ARM
+Subject: [PATCH 1/2] Build with a 64-bit time_t on 32-bit ARM
 
 Debian trixie armhf uses a 64-bit time_t, and there struct input_event
 has no time member. The timestamp is ignored by the kernel, so the

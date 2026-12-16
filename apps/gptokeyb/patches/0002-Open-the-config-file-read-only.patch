@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Bepok <wojtekjakubiszyn@gmail.com>
+Date: Tue, 15 Dec 2026 21:58:19 +0100
+Subject: [PATCH 2/2] Open the config file read-only
+
+The config file is only read, but it was opened with "r+", which needs
+write access: a file the user can read but not write, such as one
+installed by root, was refused and the built-in defaults were used.
+---
+ src/config.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/config.cpp b/src/config.cpp
+index c7c530e..e4e55b6 100644
+--- a/src/config.cpp
++++ b/src/config.cpp
+@@ -43,7 +43,7 @@ std::vector<config_option> parseConfigFile(const char* path)
+ 
+     FILE* fp;
+ 
+-    if ((fp = fopen(path, "r+")) == NULL) {
++    if ((fp = fopen(path, "r")) == NULL) {
+         fprintf(stderr, "[GPTK]: fopen(%s):", path);
+         perror("");
+         return result;
