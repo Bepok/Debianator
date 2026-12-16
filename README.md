@@ -38,6 +38,7 @@ follow [Install](#install).
 | DOS | `pc` | `.zip` `.dosz` `.exe` `.com` `.bat` `.conf` | DOSBox Pure |
 | Nintendo 64 (experimental) | `n64` | `.n64` `.z64` `.v64` `.zip` | ParaLLEl N64 |
 | PSP (experimental) | `psp` | `.iso` `.cso` `.pbp` `.chd` | PPSSPP |
+| LÖVE (Love2D) games | `love2d` | `.love` | LÖVE 11.5 |
 | Heroes of Might and Magic III | `heroes3` | the GOG data folders | VCMI |
 
 - **Not yet:** Wi-Fi and networking; arcade and Nintendo DS.
@@ -95,7 +96,8 @@ follow [Install](#install).
 | L1+R1+Select (PlayStation) | switch the pad to analog, for games that do not do it themselves |
 
 DOS and N64 add their own controls: see [Systems](#systems). Heroes 3 runs outside RetroArch: there only FN+Start,
-the volume and brightness keys and the power key apply, and its controls are under [Systems](#systems).
+the volume and brightness keys and the power key apply, and its controls are under [Systems](#systems). LÖVE
+games run outside RetroArch too, with their own controls under [Systems](#systems).
 
 ### In the menus (EmulationStation)
 
@@ -184,6 +186,24 @@ and right click, A and B accept and cancel, D-pad right and left zoom in and out
 the in-game Quit goes back to ES. Saves are in `heroes3/Saves` and survive a reflash. AI turns are the slow part:
 on an extra-large map in the third month, a round of 4 AI players took 30 to 50 s, and up to 2 minutes when they
 fought a large battle; pick a smaller map or fewer AI players for shorter waits.
+
+**LÖVE games:** put `.love` files made for LÖVE 11 in `love2d`. While a game runs, the buttons act as keys and a
+mouse, so games made for a keyboard work:
+
+| Button | Key | Button | Key |
+|---|---|---|---|
+| D-pad | arrow keys | Left stick | W A S D |
+| A / B / X / Y | X / Z / C / A | Right stick | mouse pointer |
+| Start / Select | Enter / Esc | R3 / L3 | left / right click |
+| L1 / R1 | right / left Shift | L2 / R2 | Home / End |
+
+For other keys, put a `.gptk` file with the game's name beside it (`game.gptk` for `game.love`), in PortMaster's
+gptokeyb format, one button per line, for example `a = space`. Each line replaces that button; a button the file
+does not list falls back to gptokeyb's own default, which is the table above except the right stick (End, Home, Left,
+Right instead of the mouse). A game that reads the gamepad itself may react twice to a button; a `.gptk` with the buttons set to
+`\"` (nothing) fixes it. Games made for a larger screen are scaled down to fit, with black bars when the shape differs.
+Saves are in `saves/love` and are part of OPTIONS > BACK UP SAVES. FN+Start quits; a game that does not close within
+2 s is stopped.
 
 **N64 and PSP (experimental):** this chip is at the bottom of what these systems need. Measured: Mario Kart 64 about
 48 fps of 60 and Super Smash Bros. about 35, both with crackling audio; on PSP, Castlevania: The Dracula X Chronicles
