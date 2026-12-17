@@ -78,18 +78,43 @@ es=$(file etc/emulationstation/es_systems.cfg)
 for c in $(echo "$es" | sed -n 's:.*-L \([^ ]*\) .*:\1:p'); do
 	has "${c#/}" || bad "es_systems core $c missing"
 done
-[ "$(echo "$es" | grep -c '<system>')" = 15 ] || bad "es_systems does not list 15 systems"
+[ "$(echo "$es" | grep -c '<system>')" = 16 ] || bad "es_systems does not list 16 systems"
 echo "$es" | grep -A3 '<name>pc</name>' | grep '<extension>' | tr ' <>' '\n\n\n' > "$t/pcext"
 for e in .zip .ZIP .dosz .DOSZ .exe .EXE .com .COM .bat .BAT .conf .CONF; do grep -qx -- "$e" "$t/pcext" || bad "DOS extension $e missing"; done
 echo "$es" | grep '<command>' | grep -v '<command>ga36-retroarch ' | grep -v '<command>ga36-vcmi %ROM%<' |
-	grep -qv '<command>ga36-love %ROM%<' && bad "es_systems command not through ga36-retroarch, ga36-vcmi or ga36-love"
+	grep -v '<command>ga36-love %ROM%<' | grep -qv '<command>%ROM%<' &&
+	bad "es_systems command not through ga36-retroarch, ga36-vcmi, ga36-love or a tools script"
 # LÖVE games: .love files in ROMS/love2d, run by ga36-love (docs/specs/2026-12-15-love-design.md).
 echo "$es" | grep -A7 '<name>love2d</name>' | tr -d '\t' > "$t/love.sys"
 for l in '<fullname>LÖVE</fullname>' '<path>/roms/love2d</path>' '<extension>.love .LOVE</extension>' \
 	'<command>ga36-love %ROM%</command>' '<platform>love</platform>' '<theme>love</theme>'; do
 	grep -qxF "$l" "$t/love.sys" || bad "love2d system lacks $l"
 done
-echo "$es" | grep -o '<name>[^<]*</name>' | tail -2 | head -1 | grep -qx '<name>love2d</name>' || bad "love2d not just before heroes3"
+[ "$(echo "$es" | grep -o '<name>[^<]*</name>' | tail -3 | tr -d '\n')" = '<name>love2d</name><name>heroes3</name><name>tools</name>' ] ||
+	bad "love2d, heroes3 and tools are not the last three systems"
+# Terminal: Tools > Terminal runs the LÖVE program in ga36-term (docs/specs/2026-12-17-terminal-design.md).
+echo "$es" | grep -A7 '<name>tools</name>' | tr -d '\t' > "$t/tools.sys"
+for l in '<fullname>Tools</fullname>' '<path>/usr/local/share/ga36-tools</path>' '<extension>.sh</extension>' \
+	'<command>%ROM%</command>' '<platform>tools</platform>' '<theme>tools</theme>'; do
+	grep -qxF "$l" "$t/tools.sys" || bad "tools system lacks $l"
+done
+[ "$(echo "$es" | grep -c '<command>%ROM%</command>')" = 1 ] || bad "a system other than tools runs %ROM% directly"
+for p in usr/bin/nano usr/lib/arm-linux-gnueabihf/libvterm.so.0 usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf \
+	usr/local/share/ga36-term/conf.lua usr/local/share/ga36-term/main.lua usr/local/share/ga36-term/ga36_osk.lua \
+	usr/local/share/ga36-term/ga36_vterm.lua usr/local/share/ga36-term/ga36_scroll.lua; do
+	has "$p" || bad "$p missing"
+done
+for p in usr/local/share/ga36-term/shell usr/local/share/ga36-tools/Terminal.sh; do
+	[ "$(owner $p)" = "-rwxr-xr-x 0/0" ] || bad "$p not a root-owned 0755 file"
+done
+file usr/local/share/ga36-tools/Terminal.sh > "$t/Terminal.sh"
+sh -n "$t/Terminal.sh" || bad "Terminal.sh is not valid sh"
+for l in 'SDL_VIDEODRIVER=kmsdrm' 'SDL_GAMECONTROLLERCONFIG_FILE=' 'TERM=xterm-256color' 'love /usr/local/share/ga36-term'; do
+	grep -qF "$l" "$t/Terminal.sh" || bad "Terminal.sh lacks $l"
+done
+file usr/local/share/ga36-term/shell > "$t/shell"
+bash -n "$t/shell" || bad "ga36-term/shell is not valid bash"
+for l in 'cd /home/ga36' 'exec bash -l'; do grep -qF "$l" "$t/shell" || bad "ga36-term/shell lacks $l"; done
 for p in usr/bin/love usr/local/bin/gptokeyb usr/local/share/ga36-love/main.lua usr/local/share/ga36-love/conf.lua \
 	usr/local/share/ga36-love/ga36_fit.lua usr/local/share/ga36-love/default.gptk etc/udev/rules.d/70-ga36-uinput.rules; do
 	has "$p" || bad "$p missing"
@@ -132,7 +157,11 @@ has etc/systemd/system/multi-user.target.wants/ga36-vcmi.service && bad "ga36-vc
 file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block ga36-vcmi.service' || bad "sudo rule for ga36-vcmi"
 file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settime' || bad "sudo rule for ga36-settime"
 file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settz' || bad "sudo rule for ga36-settz"
-[ "$(file etc/sudoers.d/ga36 | grep -c NOPASSWD)" = 4 ] || bad "sudoers drop-in must hold exactly the shutdown, ga36-vcmi, ga36-settime and ga36-settz rules"
+file etc/sudoers.d/ga36 | grep -qxF 'ga36 ALL=(ALL) NOPASSWD: ALL' || bad "no sudo for everything (the terminal's root)"
+[ "$(file etc/sudoers.d/ga36 | grep -c NOPASSWD)" = 5 ] || bad "sudoers drop-in must hold exactly the shutdown, ga36-vcmi, ga36-settime, ga36-settz and ALL rules"
+file etc/sudoers.d/ga36 > "$t/sudoers"
+# cvtsudoers parses like sudo does; visudo would need the container user in its passwd database.
+cvtsudoers -f json -o /dev/null "$t/sudoers" || bad "sudoers drop-in does not parse"
 for p in usr/local/sbin/ga36-settime usr/local/sbin/ga36-settz usr/local/bin/timezones usr/local/bin/ga36-backup; do
 	owner "$p" | grep -q '^-rwxr-xr-x 0/0$' || bad "$p not a root-owned 0755 file"
 done

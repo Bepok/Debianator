@@ -64,5 +64,20 @@ s = osk.new(); osk.hold(s, "shift")
 eq("label shifted", osk.label(s, osk.rows[2][1]), "!")
 osk.hold(s, "shift"); eq("hold toggles off", osk.label(s, osk.rows[2][1]), "1")
 
+-- Scrollback: the last lines pushed off the top, and which line each screen row shows when scrolled back.
+local scroll = require("ga36_scroll")
+local sb = scroll.new(3)
+for i = 1, 5 do scroll.push(sb, "line" .. i) end
+eq("kept", scroll.count(sb), 3)
+eq("oldest kept", scroll.get(sb, 1), "line3")
+eq("newest", scroll.get(sb, 3), "line5")
+eq("clamp up", scroll.clamp(sb, 99), 3)
+eq("clamp down", scroll.clamp(sb, -4), 0)
+-- 20 screen rows scrolled back 2: rows 0 and 1 show the two newest pushed lines, row 2 shows screen row 0.
+local kind, i = scroll.source(sb, 0, 2); eq("row 0 kind", kind, "back"); eq("row 0 line", scroll.get(sb, i), "line4")
+kind, i = scroll.source(sb, 1, 2); eq("row 1 line", scroll.get(sb, i), "line5")
+kind, i = scroll.source(sb, 2, 2); eq("row 2 kind", kind, "screen"); eq("row 2 screen row", i, 0)
+kind, i = scroll.source(sb, 5, 0); eq("not scrolled", kind .. i, "screen5")
+
 if fail then os.exit(1) end
 print("PASS")

@@ -6,3 +6,5 @@ ga36 ALL=(root) NOPASSWD: /usr/bin/systemctl start --no-block ga36-vcmi.service
 ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settime
 # ES, as ga36, sets the time zone from ADVANCED SETTINGS > TIMEZONE.
 ga36 ALL=(root) NOPASSWD: /usr/local/sbin/ga36-settz
+# Tools > Terminal is a root-capable shell on a single-user handheld: ga36 may run anything as root.
+ga36 ALL=(ALL) NOPASSWD: ALL

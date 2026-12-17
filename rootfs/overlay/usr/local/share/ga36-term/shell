@@ -1,0 +1,10 @@
+#!/bin/bash
+# Started by the terminal (ga36-term/main.lua) in its pty. Closes what the terminal had open (the GPU, the input
+# devices), so a program left running in the background cannot keep them from ES, then runs a login shell.
+# 255 is the one bash reads this script from (closed on exec anyway).
+for fd in /proc/self/fd/*; do
+	fd=${fd##*/}
+	[ "$fd" -gt 2 ] && [ "$fd" -ne 255 ] && eval "exec $fd>&-" 2>/dev/null
+done
+cd /home/ga36
+exec bash -l

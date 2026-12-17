@@ -26,7 +26,7 @@ on `ttyGS0`. A player holding just the console has no shell at all.
 
 ## Non-goals and anti-goals
 
-- No scrollback, copy and paste, tabs or split views.
+- No copy and paste, tabs or split views.
 - No network: installing packages waits for Wi-Fi (v1.2).
 - No ES rebuild: the entry is a system in `es_systems.cfg`, not a menu item.
 - **Anti-goal:** the terminal leaves the player stuck. FN+Start and `exit` always return to ES.
@@ -104,6 +104,7 @@ Esc Tab Ctl Alt  |  ~  /  \  -  _  ←  ↓  ↑  →
 | Start | Tab |
 | Left stick | arrow keys (repeat while held) |
 | Select | hide or show the keyboard |
+| L2 / R2 | scroll a page back / forward through the last 1000 lines (added on 2026-12-17 at the owner's request after the first board try; any key returns to the bottom; Shift+PageUp/PageDown on a USB keyboard) |
 | FN+Start | quit to ES (the existing `ga36-quit` already stops `love`) |
 
 With the keyboard hidden, A, B, X, Y, Start and the stick keep their meaning; the D-pad sends arrow keys.

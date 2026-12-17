@@ -25,3 +25,6 @@ evtest
 vcmi
 util-linux-extra
 love
+libvterm0
+fonts-dejavu-core
+nano

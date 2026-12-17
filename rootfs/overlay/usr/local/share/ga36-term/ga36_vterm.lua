@@ -46,6 +46,12 @@ typedef enum {
 	VTERM_KEY_UP, VTERM_KEY_DOWN, VTERM_KEY_LEFT, VTERM_KEY_RIGHT,
 	VTERM_KEY_INS, VTERM_KEY_DEL, VTERM_KEY_HOME, VTERM_KEY_END, VTERM_KEY_PAGEUP, VTERM_KEY_PAGEDOWN
 } VTermKey;
+// Only sb_pushline is set; the others stay NULL (their struct-by-value arguments are not callable from LuaJIT).
+typedef struct {
+	void *damage, *moverect, *movecursor, *settermprop, *bell, *resize;
+	int (*sb_pushline)(int cols, const VTermScreenCell *cells, void *user);
+	void *sb_popline, *sb_clear;
+} VTermScreenCallbacks;
 struct termios;
 struct winsize { unsigned short ws_row, ws_col, ws_xpixel, ws_ypixel; };
 ]]
@@ -66,6 +72,7 @@ void vterm_screen_enable_altscreen(VTermScreen *screen, int altscreen);
 void vterm_screen_reset(VTermScreen *screen, int hard);
 int vterm_screen_get_cell(const VTermScreen *screen, VTermPos pos, VTermScreenCell *cell);
 void vterm_screen_convert_color_to_rgb(const VTermScreen *screen, VTermColor *col);
+void vterm_screen_set_callbacks(VTermScreen *screen, const VTermScreenCallbacks *callbacks, void *user);
 int forkpty(int *amaster, char *name, const struct termios *termp, const struct winsize *winp);
 int execv(const char *path, char *const argv[]);
 void _exit(int status);
