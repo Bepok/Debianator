@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "TOOLS" in block letters, drawn as shapes: ES's SVG renderer does not draw <text>. -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="236" height="60" viewBox="0 0 236 60">
+	<g fill="#4a4a4a">
+		<rect x="0" y="0" width="40" height="12"/>
+		<rect x="14" y="0" width="12" height="60"/>
+		<path fill-rule="evenodd" d="M50 0h40v60h-40z M62 12v36h16v-36z"/>
+		<path fill-rule="evenodd" d="M100 0h40v60h-40z M112 12v36h16v-36z"/>
+		<rect x="150" y="0" width="12" height="60"/>
+		<rect x="150" y="48" width="36" height="12"/>
+		<rect x="196" y="0" width="40" height="12"/>
+		<rect x="196" y="0" width="12" height="30"/>
+		<rect x="196" y="24" width="40" height="12"/>
+		<rect x="224" y="24" width="12" height="36"/>
+		<rect x="196" y="48" width="40" height="12"/>
+	</g>
+</svg>

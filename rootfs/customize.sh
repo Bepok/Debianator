@@ -14,6 +14,8 @@ cp -r out/src/es-theme-carbon "$r/etc/emulationstation/themes/carbon"
 rm -rf "$r/etc/emulationstation/themes/carbon/.git"
 cp -r out/src/es-theme-epicnoir "$r/etc/emulationstation/themes/epicnoir"
 rm -rf "$r/etc/emulationstation/themes/epicnoir/.git" "$r/etc/emulationstation/themes/epicnoir/.DS_Store"
+# The Tools system's logo in both, which have none for it.
+cp -r rootfs/themes/. "$r/etc/emulationstation/themes/"
 chmod 0440 "$r/etc/sudoers.d/ga36"
 # Shown by ES (main menu version line, OPTIONS > VERSION AND BOARD INFO) as it is, so no trailing newline.
 printf '%s' "${VERSION:-dev}" > "$r/etc/debianator-version"

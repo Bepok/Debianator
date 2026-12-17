@@ -16,7 +16,8 @@ file() { tar -xOf "$r" "./$1"; }
 for p in usr/local/lib/emulationstation/emulationstation usr/local/lib/libretro/pcsx_rearmed_libretro.so \
 	usr/bin/retroarch usr/lib/arm-linux-gnueabihf/libGL.so.1 usr/lib/arm-linux-gnueabihf/libretro/nestopia_libretro.so \
 	usr/lib/arm-linux-gnueabihf/libretro/gambatte_libretro.so etc/emulationstation/themes/carbon/readme.txt etc/emulationstation/themes/epicnoir/theme.xml \
-	etc/emulationstation/es_input.cfg \
+	etc/emulationstation/themes/carbon/tools/theme.xml etc/emulationstation/themes/carbon/tools/art/system.svg \
+	etc/emulationstation/themes/epicnoir/tools/theme.xml etc/emulationstation/es_input.cfg \
 	etc/systemd/system/multi-user.target.wants/emulationstation.service \
 	etc/systemd/system/multi-user.target.wants/ga36-roms.service usr/local/sbin/ga36-roms-part \
 	etc/systemd/system/getty.target.wants/serial-getty@ttyGS0.service var/log/journal/ home/ga36/ roms/ \
