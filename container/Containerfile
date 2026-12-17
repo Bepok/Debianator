@@ -9,6 +9,6 @@ RUN echo 'deb http://deb.debian.org/debian trixie-backports main' > /etc/apt/sou
 	libssl-dev libgnutls28-dev uuid-dev swig git ca-certificates curl xz-utils cpio kmod rsync \
 	device-tree-compiler mmdebstrap debian-archive-keyring fakeroot fakechroot mtools dosfstools fdisk \
 	arch-test e2fsprogs exfatprogs libarchive13t64 luajit \
-	g++-arm-linux-gnueabihf cmake pkg-config libgles-dev:armhf libegl-dev:armhf zlib1g-dev:armhf libpng-dev:armhf \
+	g++-arm-linux-gnueabihf cmake pkg-config libgles-dev:armhf libegl-dev:armhf zlib1g-dev:armhf libpng-dev:armhf libvterm-dev:armhf \
  && apt-get install -y --no-install-recommends -t trixie-backports dt-schema yamllint \
  && rm -rf /var/lib/apt/lists/*
