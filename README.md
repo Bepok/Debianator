@@ -2,7 +2,7 @@
 
 # Debianator
 
-Debian-based firmware for the **GA36-MB** R36S clone (Allwinner A33, 512 MiB RAM), the board sold as an "R36S"
+Debian-based firmware for the GA36-MB R36S clone (Allwinner A33, 512 MiB RAM), the board sold as an "R36S"
 whose stock system is a vendor EmuELEC on a Linux 3.4 kernel. No existing R36S custom firmware supports it; they
 all target the Rockchip RK3326.
 
@@ -43,9 +43,11 @@ works too. Download the image from the [releases page](https://github.com/Bepok/
 | Tools: Terminal | built in | | see [Systems](#systems) |
 
 - **Not yet:** Wi-Fi and networking; arcade and Nintendo DS.
-- **Known limitations:** screen tearing is possible in 50 Hz (PAL) games, which run without vsync lock; button
-  remapping in ES is not saved; a faint hiss while the ES menu is open; DOS games run at the speed of a 486
-  (Doom about 19 fps), limited by the CPU.
+- **Known limitations:**
+  - screen tearing is possible in 50 Hz (PAL) games, which run without vsync lock;
+  - button remapping in ES is not saved;
+  - a faint hiss while the ES menu is open;
+  - DOS games run at the speed of a 486 (Doom about 19 fps), limited by the CPU.
 
 ## Install
 
@@ -183,9 +185,9 @@ take a preset such as "Mouse w/ Right Analog"). Doom runs at about 19 fps, like 
 **Heroes 3:** runs on VCMI with the data from your own copy (Complete or Shadow of Death). On a PC, extract the GOG
 offline installer with `innoextract`, then copy its `Data`, `Maps` and `Mp3` folders into `heroes3` on the `ROMS`
 partition; `Data/VIDEO.VID` (629 MB of cutscenes) can be left out, the game then skips them. The ES entry appears
-after the next boot. Controls: the left stick moves the pointer and the right stick scrolls the map, X and Y are left
-and right click, A and B accept and cancel, D-pad right and left zoom in and out, Select ends the turn; FN+Start or
-the in-game Quit goes back to ES. Saves are in `heroes3/Saves` and survive a reflash. AI turns are the slow part:
+after the next boot. Controls: the left stick moves the pointer and the right stick scrolls the map. X and Y are left
+and right click, A and B accept and cancel, and D-pad right and left zoom in and out. Select ends the turn. FN+Start
+or the in-game Quit goes back to ES. Saves are in `heroes3/Saves` and survive a reflash. AI turns are the slow part:
 on an extra-large map in the third month, a round of 4 AI players took 30 to 50 s, and up to 2 minutes when they
 fought a large battle; pick a smaller map or fewer AI players for shorter waits.
 
@@ -200,8 +202,8 @@ mouse, so games made for a keyboard work:
 | L1 / R1 | right / left Shift | L2 / R2 | Home / End |
 
 For other keys, put a `.gptk` file with the game's name beside it (`game.gptk` for `game.love`), in PortMaster's
-gptokeyb format, one button per line, for example `a = space`. Each line replaces that button; a button the file
-does not list falls back to gptokeyb's own default, which is the table above except Y (A), R3 and L3 (right and left
+gptokeyb format, one button per line, for example `a = space`. Each line replaces that button. A button the file
+does not list falls back to gptokeyb's own default. That is the table above, except Y (A), R3 and L3 (right and left
 click, the other way round) and the right stick (End, Home, Left, Right instead of the mouse). Select is also
 gptokeyb's hotkey: held, it makes A and R1 send Enter and B and L1 send Esc. A game that reads the gamepad itself may
 react twice to a button; a `.gptk` with the buttons set to `\"` (nothing) fixes it. Games made for a larger screen
