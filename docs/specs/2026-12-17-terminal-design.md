@@ -116,7 +116,7 @@ With the keyboard hidden, A, B, X, Y, Start and the stick keep their meaning; th
   replies to queries) are written to the pty.
 - When the shell exits (`exit`, Ctrl+D), the program quits back to ES. When the program is stopped (FN+Start), the
   shell gets SIGHUP from the pty closing, as on any terminal.
-- The `forkpty` child closes every inherited file descriptor above 2 before `exec`, so a background process left
+- The shell script the `forkpty` child runs closes every inherited file descriptor above 2 before `exec bash`, so a background process left
   by the shell cannot keep the DRM device or the input devices open after the terminal quits (builder check: my
   call).
 - A USB keyboard's text and special keys (arrows, Enter, Backspace, Tab, Esc, Ctrl+letter) go through libvterm's
@@ -125,7 +125,7 @@ With the keyboard hidden, A, B, X, Y, Start and the stick keep their meaning; th
 ## Tests
 
 - `tests/rootfs.sh`: the three packages; the files and modes; `Terminal.sh` passes `sh -n`; the tools system's
-  fields; the sudoers line, and the whole file passing `visudo -c`.
+  fields; the sudoers line, and the whole file parsing with `cvtsudoers` (`visudo` will not run for the build container's user).
 - A luajit test of the plain-Lua modules: the layout (rows, where the D-pad lands at row ends), Shift and Ctrl
   results (`c` with Ctrl is byte 3, Shift+`1` is `!`).
 - A check that the FFI declarations match libvterm 0.3.3's headers (structure sizes and the field offsets the

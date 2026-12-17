@@ -46,9 +46,14 @@ typedef enum {
 	VTERM_KEY_UP, VTERM_KEY_DOWN, VTERM_KEY_LEFT, VTERM_KEY_RIGHT,
 	VTERM_KEY_INS, VTERM_KEY_DEL, VTERM_KEY_HOME, VTERM_KEY_END, VTERM_KEY_PAGEUP, VTERM_KEY_PAGEDOWN
 } VTermKey;
-// Only sb_pushline is set; the others stay NULL (their struct-by-value arguments are not callable from LuaJIT).
+// Only settermprop and sb_pushline are set; the others stay NULL (their struct-by-value arguments are not callable
+// from LuaJIT). VTermValue is read only as the boolean of VTERM_PROP_CURSORVISIBLE.
+typedef enum { VTERM_PROP_CURSORVISIBLE = 1 } VTermProp;
+typedef union { int boolean; int number; } VTermValue;
 typedef struct {
-	void *damage, *moverect, *movecursor, *settermprop, *bell, *resize;
+	void *damage, *moverect, *movecursor;
+	int (*settermprop)(VTermProp prop, VTermValue *val, void *user);
+	void *bell, *resize;
 	int (*sb_pushline)(int cols, const VTermScreenCell *cells, void *user);
 	void *sb_popline, *sb_clear;
 } VTermScreenCallbacks;
@@ -87,7 +92,7 @@ int kill(int pid, int sig);
 
 -- ARM Linux values (checked against the headers by tests/term-ffi.sh).
 M.TIOCSWINSZ, M.O_NONBLOCK, M.F_GETFL, M.F_SETFL = 0x5414, 2048, 3, 4
-M.WNOHANG, M.SIGHUP, M.EAGAIN, M.EIO = 1, 1, 11, 5
+M.WNOHANG, M.SIGHUP, M.EAGAIN = 1, 1, 11
 
 -- Declares everything once; returns libvterm. glibc's calls are in ffi.C.
 local lib
@@ -105,6 +110,32 @@ end
 function M.codepoint(ch)
 	if ch > 0x10FFFF or (ch >= 0xD800 and ch <= 0xDFFF) then return 0xFFFD end
 	return ch
+end
+
+local function utf8(cp)
+	cp = M.codepoint(cp)
+	local c = string.char
+	if cp < 0x80 then return c(cp) end
+	if cp < 0x800 then return c(0xC0 + math.floor(cp / 0x40), 0x80 + cp % 0x40) end
+	if cp < 0x10000 then
+		return c(0xE0 + math.floor(cp / 0x1000), 0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+	end
+	return c(0xF0 + math.floor(cp / 0x40000), 0x80 + math.floor(cp / 0x1000) % 0x40,
+		0x80 + math.floor(cp / 0x40) % 0x40, 0x80 + cp % 0x40)
+end
+
+-- A cell's chars (up to 6: a base character, then combining marks) as UTF-8: the base, and the marks apart (nil
+-- without), to be drawn over the base. An empty cell is a space.
+function M.cell_text(chars)
+	local ch = tonumber(chars[0])
+	if ch == 0 or ch == 0xFFFFFFFF then return " " end
+	local marks = {}
+	for i = 1, 5 do
+		local m = tonumber(chars[i])
+		if m == 0 then break end
+		marks[#marks + 1] = utf8(m)
+	end
+	return utf8(ch), #marks > 0 and table.concat(marks) or nil
 end
 
 return M

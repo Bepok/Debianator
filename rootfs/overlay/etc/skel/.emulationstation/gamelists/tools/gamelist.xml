@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- Kept here, not in /usr/local/share/ga36-tools: ES writes a gamelist into the system's folder unless one exists in
+     ~/.emulationstation/gamelists, and that folder is root's. -->
+<gameList>
+	<game>
+		<path>./Terminal.sh</path>
+		<name>Terminal</name>
+		<desc>A Debian shell with an on-screen keyboard. A types, B is Backspace, X is Enter, Y is Space, L1 and R1 are Shift and Ctrl for the next key, L2 and R2 scroll back. FN+Start or exit returns here.</desc>
+	</game>
+</gameList>

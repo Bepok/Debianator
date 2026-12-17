@@ -31,13 +31,22 @@ local redraw = true
 local SB = 1000
 local sb, back = scroll.new(SB), 0
 local ring, ring_cols, ring_next, drawn = ffi.new("VTermScreenCell[?]", SB * COLS), {}, 0, {}
-local callbacks, pushline
+local callbacks, pushline, settermprop
+-- reaped: the shell's exit was collected. cursor_on: the program shows the cursor (top and less hide it).
+local reaped, cursor_on = false, true
 
+-- Keys and libvterm's replies for the shell; what a full pty does not take now waits for the next frame.
+local pending = ""
 local function flush()
 	while true do
 		local n = tonumber(lib.vterm_output_read(vt, buf, 4096))
-		if n == 0 then return end
-		C.write(master, buf, n)
+		if n == 0 then break end
+		pending = pending .. ffi.string(buf, n)
+	end
+	while #pending > 0 do
+		local n = tonumber(C.write(master, pending, #pending))
+		if n <= 0 then return end
+		pending = pending:sub(n + 1)
 	end
 end
 
@@ -48,8 +57,9 @@ local function set_rows(r)
 	dirty = true
 end
 
--- Only execv and _exit run in the child: the argv is built before the fork.
+-- Only execv and _exit run in the child: the argv is built and both functions are looked up before the fork.
 local function spawn()
+	local execv, exit = C.execv, C._exit
 	local path = ffi.new("char[?]", #SHELL + 1, SHELL)
 	-- Set one by one: a one-element table initializer would fill both slots with path.
 	local argv = ffi.new("char *[2]")
@@ -57,8 +67,8 @@ local function spawn()
 	local m = ffi.new("int[1]")
 	local p = C.forkpty(m, nil, nil, ffi.new("struct winsize", {rows, COLS, COLS * CW, rows * CH}))
 	if p == 0 then
-		C.execv(path, argv)
-		C._exit(127)
+		execv(path, argv)
+		exit(127)
 	end
 	assert(p > 0, "forkpty failed")
 	master, pid = m[0], p
@@ -85,6 +95,7 @@ function love.load()
 	lib.vterm_screen_enable_altscreen(screen, 1)
 	callbacks = ffi.new("VTermScreenCallbacks")
 	callbacks.sb_pushline = pushline
+	callbacks.settermprop = settermprop
 	lib.vterm_screen_set_callbacks(screen, callbacks, nil)
 	lib.vterm_screen_reset(screen, 1)
 	spawn()
@@ -166,7 +177,7 @@ local stick = {x = nil, y = nil, triggerleft = false, triggerright = false}
 function love.gamepadaxis(_, axis, v)
 	if axis == "triggerleft" or axis == "triggerright" then
 		local on = v > 0.5
-		if on and not stick[axis] then page(axis == "triggerleft" and 1 or -1) end
+		if on and not stick[axis] then page(axis == "triggerleft" and 1 or -1); redraw = true end
 		stick[axis] = on
 		return
 	end
@@ -178,7 +189,7 @@ function love.gamepadaxis(_, axis, v)
 	if dir == stick[k] then return end
 	if stick[k] then held[stick[k]] = nil end
 	stick[k] = dir
-	if dir then press(dir, false) end
+	if dir then press(dir, false); redraw = true end
 end
 
 -- USB keyboard.
@@ -220,6 +231,7 @@ function love.update(dt)
 	flush()
 	if C.waitpid(pid, nil, V.WNOHANG) == pid then
 		print("ga36-term: the shell exited")
+		reaped = true
 		return love.event.quit()
 	end
 	for dir, h in pairs(held) do
@@ -233,7 +245,8 @@ function love.update(dt)
 end
 
 function love.quit()
-	C.kill(pid, V.SIGHUP)
+	-- A reaped pid may already belong to another process.
+	if not reaped then C.kill(pid, V.SIGHUP) end
 	C.close(master)
 	return false
 end
@@ -241,9 +254,10 @@ end
 -- Drawing --------------------------------------------------------------------------------------------------------------
 
 -- bright: bold text in one of the 8 basic colours uses its bright version, as terminals do (ls and the prompt
--- show folders in bold blue, unreadable on black otherwise).
+-- show folders in bold blue, unreadable on black otherwise); bold in the default colour is white.
 local function rgb(c, bright)
 	ffi.copy(color, c, ffi.sizeof(color))
+	if bright and bit.band(color.type, lib.VTERM_COLOR_DEFAULT_FG) ~= 0 then return {1, 1, 1} end
 	if bright and bit.band(color.type, 0x07) == lib.VTERM_COLOR_INDEXED and color.indexed.idx < 8 then
 		color.indexed.idx = color.indexed.idx + 8
 	end
@@ -253,7 +267,7 @@ end
 
 -- A row as LÖVE coloured text plus its non-default backgrounds; get(c) puts column c's cell in `cell`.
 local function make_line(cols, get)
-	local text, bgs = {}, {}
+	local text, bgs, marks = {}, {}, {}
 	local c = 0
 	while c < cols do
 		get(c)
@@ -261,8 +275,8 @@ local function make_line(cols, get)
 		local fgc, bgc = rgb(fg, cell.attrs.bold == 1), nil
 		if bit.band(bg.type, lib.VTERM_COLOR_DEFAULT_BG) == 0 then bgc = rgb(bg) end
 		if cell.attrs.reverse == 1 then fgc, bgc = bgc or {0, 0, 0}, fgc end
-		local ch = cell.chars[0]
-		local s = (ch == 0 or ch == 0xFFFFFFFF) and " " or utf8.char(V.codepoint(ch))
+		local s, mk = V.cell_text(cell.chars)
+		if mk then marks[#marks + 1] = {c, fgc, mk} end
 		local w = math.max(1, cell.width)
 		-- A double-width glyph takes 8 px of the font's advance: a space keeps the next columns in place.
 		if w == 2 then s = s .. " " end
@@ -270,7 +284,7 @@ local function make_line(cols, get)
 		if bgc then bgs[#bgs + 1] = {c, w, bgc} end
 		c = c + w
 	end
-	return {text = text, bgs = bgs}
+	return {text = text, bgs = bgs, marks = marks}
 end
 
 -- Screen rows are rebuilt only after the screen changed.
@@ -294,6 +308,11 @@ pushline = ffi.cast("int (*)(int, const VTermScreenCell *, void *)", function(co
 	ring_cols[slot], drawn[slot] = cols, nil
 	scroll.push(sb, slot)
 	if back > 0 then back = scroll.clamp(sb, back + 1) end
+	return 1
+end)
+
+settermprop = ffi.cast("int (*)(VTermProp, VTermValue *, void *)", function(prop, val)
+	if prop == lib.VTERM_PROP_CURSORVISIBLE then cursor_on, dirty = val.boolean ~= 0, true end
 	return 1
 end)
 
@@ -340,13 +359,17 @@ function love.draw()
 			end
 			lg.setColor(1, 1, 1)
 			lg.print(l.text, 0, r * CH + dy)
+			for _, m in ipairs(l.marks) do
+				lg.setColor(m[2])
+				lg.print(m[3], m[1] * CW, r * CH + dy)
+			end
 		end
 	end
-	if back == 0 then
+	if back == 0 and cursor_on then
 		lib.vterm_state_get_cursorpos(state, pos)
 		lg.setColor(1, 1, 1, 0.6)
 		lg.rectangle("fill", pos.col * CW, pos.row * CH, CW, CH)
-	else
+	elseif back > 0 then
 		local label = ("scrolled back %d of %d lines"):format(back, scroll.count(sb))
 		lg.setColor(0.3, 0.5, 0.8)
 		lg.rectangle("fill", 640 - #label * CW - 8, 0, #label * CW + 8, CH)
@@ -366,7 +389,8 @@ function love.run()
 		for name, a, b, c, d, e, f in love.event.poll() do
 			if name == "quit" and not (love.quit and love.quit()) then return a or 0 end
 			love.handlers[name](a, b, c, d, e, f)
-			redraw = true
+			-- Stick and trigger events come all the time; gamepadaxis sets redraw itself when one changed something.
+			if name ~= "gamepadaxis" and name ~= "joystickaxis" then redraw = true end
 		end
 		love.update(love.timer.step())
 		if (dirty or redraw) and lg.isActive() then

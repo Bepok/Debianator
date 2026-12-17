@@ -22,7 +22,7 @@ end
 for _, f in ipairs({"chars", "width", "attrs", "fg", "bg"}) do
 	check("offsetof(VTermScreenCell, " .. f .. ")", ffi.offsetof("VTermScreenCell", f))
 end
-for _, f in ipairs({"sb_pushline", "sb_popline", "sb_clear"}) do
+for _, f in ipairs({"settermprop", "sb_pushline", "sb_popline", "sb_clear"}) do
 	check("offsetof(VTermScreenCallbacks, " .. f .. ")", ffi.offsetof("VTermScreenCallbacks", f))
 end
 for _, f in ipairs({"rgb.red", "rgb.green", "rgb.blue", "indexed.idx"}) do
@@ -34,10 +34,10 @@ out[#out + 1] = "#endif"
 for _, k in ipairs({"VTERM_KEY_ENTER", "VTERM_KEY_TAB", "VTERM_KEY_BACKSPACE", "VTERM_KEY_ESCAPE", "VTERM_KEY_UP",
 	"VTERM_KEY_DOWN", "VTERM_KEY_LEFT", "VTERM_KEY_RIGHT", "VTERM_MOD_NONE", "VTERM_MOD_SHIFT", "VTERM_MOD_ALT",
 	"VTERM_KEY_INS", "VTERM_KEY_DEL", "VTERM_KEY_HOME", "VTERM_KEY_END", "VTERM_KEY_PAGEUP", "VTERM_KEY_PAGEDOWN",
-	"VTERM_MOD_CTRL", "VTERM_COLOR_RGB", "VTERM_COLOR_INDEXED", "VTERM_COLOR_DEFAULT_FG", "VTERM_COLOR_DEFAULT_BG"}) do
+	"VTERM_MOD_CTRL", "VTERM_COLOR_RGB", "VTERM_COLOR_INDEXED", "VTERM_COLOR_DEFAULT_FG", "VTERM_COLOR_DEFAULT_BG", "VTERM_PROP_CURSORVISIBLE"}) do
 	check(k, tonumber(ffi.C[k]))
 end
-for _, c in ipairs({"TIOCSWINSZ", "O_NONBLOCK", "F_GETFL", "F_SETFL", "WNOHANG", "SIGHUP", "EAGAIN", "EIO"}) do
+for _, c in ipairs({"TIOCSWINSZ", "O_NONBLOCK", "F_GETFL", "F_SETFL", "WNOHANG", "SIGHUP", "EAGAIN"}) do
 	check(c, v[c])
 end
 print(table.concat(out, "\n"))

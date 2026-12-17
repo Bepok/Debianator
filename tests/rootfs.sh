@@ -39,6 +39,12 @@ for p in usr/bin/gcc usr/bin/cmake etc/emulationstation/themes/carbon/.git/ etc/
 	has "$p" && bad "$p present"
 done
 grep -q '/\.DS_Store$' "$t/list" && bad "a .DS_Store is in the rootfs"
+# ES writes a system's gamelist into its folder unless one exists in ~/.emulationstation/gamelists; Tools' folder is
+# root's.
+for h in etc/skel home/ga36; do
+	file $h/.emulationstation/gamelists/tools/gamelist.xml 2>/dev/null | grep -qF '<path>./Terminal.sh</path>' ||
+		bad "$h has no Tools gamelist with Terminal"
+done
 # The Debian RetroArch build must carry the KMS/GBM context (video_driver gl without X11).
 file usr/bin/retroarch > "$t/retroarch" 2>/dev/null || true
 readelf -d "$t/retroarch" | grep -q 'libgbm\.so\.1' || bad "retroarch does not link libgbm"
@@ -116,8 +122,10 @@ for l in 'SDL_VIDEODRIVER=kmsdrm' 'SDL_GAMECONTROLLERCONFIG_FILE=' 'TERM=xterm-2
 done
 file usr/local/share/ga36-term/shell > "$t/shell"
 bash -n "$t/shell" || bad "ga36-term/shell is not valid bash"
-# The fd loop is what keeps a program left running in the background from holding the screen and the pad.
-for l in 'for fd in /proc/self/fd/*' 'exec $fd>&-' 'cd /home/ga36' 'exec bash -l'; do grep -qF "$l" "$t/shell" || bad "ga36-term/shell lacks $l"; done
+# The fd loop is what keeps a program left running in the background from holding the screen and the pad; the unset
+# keeps the launcher's SDL settings out of the shell's programs.
+for l in 'for fd in /proc/self/fd/*' 'exec $fd>&-' 'unset SDL_VIDEODRIVER SDL_GAMECONTROLLERCONFIG SDL_GAMECONTROLLERCONFIG_FILE' \
+	'cd /home/ga36' 'exec bash -l'; do grep -qF "$l" "$t/shell" || bad "ga36-term/shell lacks $l"; done
 for p in usr/bin/love usr/local/bin/gptokeyb usr/local/share/ga36-love/main.lua usr/local/share/ga36-love/conf.lua \
 	usr/local/share/ga36-love/ga36_fit.lua usr/local/share/ga36-love/default.gptk etc/udev/rules.d/70-ga36-uinput.rules; do
 	has "$p" || bad "$p missing"

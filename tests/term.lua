@@ -89,5 +89,25 @@ eq("above unicode", vterm.codepoint(0x110000), 0xFFFD)
 eq("6-byte form", vterm.codepoint(0x7FFFFFFF), 0xFFFD)
 eq("surrogate", vterm.codepoint(0xD800), 0xFFFD)
 
+-- A cell's text: its base character, and apart from it any combining marks (drawn over the base: LÖVE gives a mark
+-- a full column of its own), as UTF-8; an empty cell is a space with no marks.
+local ffi = require("ffi")
+-- Padded with zeros: LuaJIT repeats a lone initializer into every element.
+local function cell(t)
+	local c = ffi.new("uint32_t[6]")
+	for i, v in ipairs(t) do c[i - 1] = v end
+	return c
+end
+eq("empty", vterm.cell_text(cell({0})), " ")
+eq("ascii", vterm.cell_text(cell({0x61})), "a")
+eq("two bytes", vterm.cell_text(cell({0x17C})), "\197\188")
+eq("e + acute", select(1, vterm.cell_text(cell({0x65, 0x301}))), "e")
+eq("acute apart", select(2, vterm.cell_text(cell({0x65, 0x301}))), "\204\129")
+eq("no marks", select(2, vterm.cell_text(cell({0x65}))), nil)
+eq("four bytes", vterm.cell_text(cell({0x1F600})), "\240\159\152\128")
+eq("invalid", vterm.cell_text(cell({0x110000})), "\239\191\189")
+eq("all six", select(2, vterm.cell_text(cell({0x61, 0x301, 0x302, 0x303, 0x304, 0x305}))),
+	"\204\129\204\130\204\131\204\132\204\133")
+
 if fail then os.exit(1) end
 print("PASS")

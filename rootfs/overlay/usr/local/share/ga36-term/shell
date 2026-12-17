@@ -6,5 +6,7 @@ for fd in /proc/self/fd/*; do
 	fd=${fd##*/}
 	[ "$fd" -gt 2 ] && [ "$fd" -ne 255 ] && eval "exec $fd>&-" 2>/dev/null
 done
+# The launcher's SDL settings are for the terminal, not for what the shell runs.
+unset SDL_VIDEODRIVER SDL_GAMECONTROLLERCONFIG SDL_GAMECONTROLLERCONFIG_FILE
 cd /home/ga36
 exec bash -l
