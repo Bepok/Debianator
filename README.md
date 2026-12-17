@@ -205,9 +205,21 @@ gptokeyb format, one button per line, for example `a = space`. Each line replace
 does not list falls back to gptokeyb's own default, which is the table above except Y (A), R3 and L3 (right and left
 click, the other way round) and the right stick (End, Home, Left, Right instead of the mouse). Select is also
 gptokeyb's hotkey: held, it makes A and R1 send Enter and B and L1 send Esc. A game that reads the gamepad itself may
-react twice to a button; a `.gptk` with the buttons set to `\"` (nothing) fixes it. Games made for a larger screen are scaled down to fit, with black bars when the shape differs.
-Saves are in `saves/love` and are part of OPTIONS > BACK UP SAVES. FN+Start quits; a game that does not close within
-2 s is stopped.
+react twice to a button; a `.gptk` with the buttons set to `\"` (nothing) fixes it. Games made for a larger screen
+are scaled down to fit, with black bars when the shape differs. Saves are in `saves/love` and are part of OPTIONS >
+BACK UP SAVES. FN+Start quits; a game that does not close within 2 s is stopped.
+
+A `.gptk` can be written on a PC or on the console: Tools > Terminal, `nano /roms/love2d/game.gptk`, save with
+Ctrl+O (R1, then `o`) and quit with Ctrl+X. Buttons, left of the `=`: `a b x y`, `l1 l2 l3 r1 r2 r3`, `start back`
+(Select), `up down left right`, and `left_analog_up` (and `_down`, `_left`, `_right`), the same for `right_analog`.
+Keys, right of it:
+
+- letters `a` to `z`, digits `0` to `9`, `f1` to `f12`;
+- `space enter esc tab backspace`, `up down left right`, `home end pageup pagedown insert delete`;
+- `shift ctrl alt` and their `left`/`right` forms (`leftshift`, `rightctrl`), `capslock pause menu`;
+- the number pad: `numpad0` to `numpad9`, `numpad+ numpad- numpad* numpad/ numpad. numpad, numpadenter`;
+- symbols as themselves: `` - = [ ] ; ' , . / \ ` ~ ! @ # $ % ^ & * ( ) _ + { } | : ? < > ``;
+- the mouse: `mouse_left mouse_right`, and on a stick `mouse_movement_up` (and `_down`, `_left`, `_right`).
 
 **Terminal:** Tools > Terminal opens a Debian shell (bash, as the user `ga36`, in its home folder) with an
 on-screen keyboard at the bottom. `exit` or FN+Start goes back to ES.
