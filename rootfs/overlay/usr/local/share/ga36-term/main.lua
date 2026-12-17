@@ -209,10 +209,9 @@ function love.update(dt)
 			lib.vterm_input_write(vt, buf, n)
 			total, dirty = total + n, true
 		elseif n == 0 or ffi.errno() ~= V.EAGAIN then
-			local e = ffi.errno()
-			local st = ffi.new("int[1]")
-			C.waitpid(pid, st, 0)
-			print(("ga36-term: the shell's pty closed (read %d, errno %d, status 0x%x)"):format(n, e, st[0]))
+			-- Nothing holds the pty any more (EIO), though the shell may still run: `exec prog >/dev/null ...`.
+			-- No blocking wait here, or the screen freezes; love.quit sends the shell SIGHUP.
+			print(("ga36-term: the shell's pty closed (read %d, errno %d)"):format(n, ffi.errno()))
 			return love.event.quit()
 		else
 			break
@@ -263,7 +262,7 @@ local function make_line(cols, get)
 		if bit.band(bg.type, lib.VTERM_COLOR_DEFAULT_BG) == 0 then bgc = rgb(bg) end
 		if cell.attrs.reverse == 1 then fgc, bgc = bgc or {0, 0, 0}, fgc end
 		local ch = cell.chars[0]
-		local s = (ch == 0 or ch == 0xFFFFFFFF) and " " or utf8.char(ch)
+		local s = (ch == 0 or ch == 0xFFFFFFFF) and " " or utf8.char(V.codepoint(ch))
 		local w = math.max(1, cell.width)
 		-- A double-width glyph takes 8 px of the font's advance: a space keeps the next columns in place.
 		if w == 2 then s = s .. " " end

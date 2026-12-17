@@ -79,5 +79,15 @@ kind, i = scroll.source(sb, 1, 2); eq("row 1 line", scroll.get(sb, i), "line5")
 kind, i = scroll.source(sb, 2, 2); eq("row 2 kind", kind, "screen"); eq("row 2 screen row", i, 0)
 kind, i = scroll.source(sb, 5, 0); eq("not scrolled", kind .. i, "screen5")
 
+-- A cell's character as drawn: binary output gives libvterm code points LÖVE cannot encode (above U+10FFFF,
+-- surrogates); those become U+FFFD instead of an error screen.
+local vterm = require("ga36_vterm")
+eq("plain", vterm.codepoint(0x61), 0x61)
+eq("polish", vterm.codepoint(0x17C), 0x17C)
+eq("last valid", vterm.codepoint(0x10FFFF), 0x10FFFF)
+eq("above unicode", vterm.codepoint(0x110000), 0xFFFD)
+eq("6-byte form", vterm.codepoint(0x7FFFFFFF), 0xFFFD)
+eq("surrogate", vterm.codepoint(0xD800), 0xFFFD)
+
 if fail then os.exit(1) end
 print("PASS")

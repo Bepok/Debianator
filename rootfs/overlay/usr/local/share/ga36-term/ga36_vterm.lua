@@ -100,4 +100,11 @@ function M.load()
 	return lib
 end
 
+-- What a cell holding code point ch draws: libvterm passes on what the program wrote, binary data included, and
+-- LÖVE fails on anything outside Unicode scalar values.
+function M.codepoint(ch)
+	if ch > 0x10FFFF or (ch >= 0xD800 and ch <= 0xDFFF) then return 0xFFFD end
+	return ch
+end
+
 return M
