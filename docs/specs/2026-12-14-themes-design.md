@@ -13,7 +13,7 @@ This is the first of the three requests in #2 (themes, LÖVE games, a terminal),
 
 1. The image ships **epicnoir** (decided with the owner) next to carbon.
 2. Players add their own themes, any ArkOS or other ES theme, by copying the theme folder into `themes` on the `ROMS`
-   partition from a PC, then picking it in ES under UI SETTINGS > THEME SET.
+   partition from a PC, then picking it in ES under UI SETTINGS > THEME.
 3. The README tells players how to do it.
 
 ## Non-goals and anti-goals
@@ -59,7 +59,7 @@ needed.
 ### README
 
 A "Themes" entry under Systems or the FAQ: copy the theme's folder (the one holding `theme.xml`) into `themes` on
-`ROMS`, boot, Start > UI SETTINGS > THEME SET. Mention nes-box as an example players can add, and that very large
+`ROMS`, boot, Start > UI SETTINGS > THEME. Mention nes-box as an example players can add, and that very large
 themes may be slow on 512 MiB. The Sources/Licence section credits epicnoir and carbon with their CC BY-NC-SA licence.
 
 ## Checks

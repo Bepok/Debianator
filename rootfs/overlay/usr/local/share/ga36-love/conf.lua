@@ -14,6 +14,8 @@ end
 
 -- arg is still the raw command line here: the game is the first argument after this directory.
 local path = assert(love.arg.parseGameArguments(arg)[1], "usage: love /usr/local/share/ga36-love GAME.love")
+-- Taken off the command line: the game's love.load gets the arguments after its path, as under plain LÖVE.
+for i = 1, #arg do if arg[i] == path then table.remove(arg, i) break end end
 local f = assert(io.open(path, "rb"))
 local bytes = f:read("*a")
 f:close()

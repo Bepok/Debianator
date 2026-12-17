@@ -57,8 +57,11 @@ awk '$6 == "./home/ga36/.emulationstation/themes" && $1 ~ /^l/ && $8 == "/roms/t
 # Carbon is picked explicitly: with no ThemeSet, ES takes the first set by name, which a player theme can be.
 file home/ga36/.emulationstation/es_settings.cfg 2>/dev/null | grep -q '<string name="ThemeSet" value="carbon" />' \
 	|| bad "es_settings.cfg does not pick carbon"
-for p in home/ga36/.emulationstation/ home/ga36/.emulationstation/themes home/ga36/.emulationstation/es_settings.cfg; do
+for p in home/ga36/.emulationstation/ home/ga36/.emulationstation/themes home/ga36/.emulationstation/es_settings.cfg \
+	home/ga36/.emulationstation/gamelists/tools/ home/ga36/.emulationstation/gamelists/tools/gamelist.xml; do
 	[ "$(owner $p | cut -d' ' -f2)" = 1000/1000 ] || bad ".emulationstation owner: $p"
+	# ES saves settings and gamelists there as ga36.
+	case "$(owner $p | cut -d' ' -f1)" in drwx*|-rw-*|l*) ;; *) bad ".emulationstation not writable by ga36: $p" ;; esac
 done
 for d in ./ etc/ usr/ usr/local/ var/; do
 	[ "$(owner "${d#./}")" = "drwxr-xr-x 0/0" ] || bad "$d not root 755"
@@ -136,7 +139,7 @@ done
 file etc/udev/rules.d/70-ga36-uinput.rules | grep -v '^#' | grep 'KERNEL=="uinput"' | grep 'GROUP="input"' |
 	grep -q 'MODE="0660"' || bad "uinput not group input 0660"
 file usr/local/share/ga36-love/default.gptk > "$t/gptk"
-for l in 'back = esc' 'start = enter' 'a = x' 'b = z' 'x = c' 'y = a' 'up = up' 'down = down' 'left = left' 'right = right' \
+for l in 'back = esc' 'start = enter' 'a = x' 'b = z' 'x = c' 'y = space' 'up = up' 'down = down' 'left = left' 'right = right' \
 	'left_analog_up = w' 'left_analog_down = s' 'left_analog_left = a' 'left_analog_right = d' \
 	'right_analog_up = mouse_movement_up' 'right_analog_down = mouse_movement_down' \
 	'right_analog_left = mouse_movement_left' 'right_analog_right = mouse_movement_right' \
@@ -178,7 +181,10 @@ for p in usr/local/sbin/ga36-settime usr/local/sbin/ga36-settz usr/local/bin/tim
 done
 grep -q '^BTN_START+KEY_FN	1	/usr/local/sbin/ga36-quit$' "$t/thd.conf" || bad "thd: FN+Start does not run ga36-quit"
 file usr/local/sbin/ga36-quit > "$t/quit"
-for l in 'systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service' 'pkill -TERM -x love' 'sleep 2' 'pkill -KILL -x love'; do
+# The late SIGKILL goes to the pids that got SIGTERM, not to a LÖVE game (or the terminal) started again within 2 s.
+grep -q 'pkill -KILL' "$t/quit" && bad "ga36-quit kills every love process 2 s later, a relaunched one too"
+for l in 'systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service' 'pids=$(pgrep -x love)' \
+	'kill -TERM $pids' 'sleep 2' 'kill -KILL $pids'; do
 	grep -qF "$l" "$t/quit" || bad "ga36-quit lacks $l"
 done
 file etc/tmpfiles.d/ga36-cpufreq.conf | grep -q '^z .*/scaling_governor 0664 root ga36 ' || bad "governor not writable by ga36"

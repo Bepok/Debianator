@@ -53,9 +53,11 @@ local function boot(name, files)
 			setFullscreen = screen_only("setFullscreen"),
 		},
 		mouse = {getPosition = function() return 0, 0 end, getX = function() return 0 end,
-			getY = function() return 0 end},
+			getY = function() return 0 end,
+			setPosition = function(x, y) log[#log + 1] = {"setPosition", x, y} end},
 		handlers = {},
-		arg = {parseGameArguments = function(a) return {a[2]} end},
+		-- As in LÖVE 11: arg[0] is the wrapper's directory, the arguments after it are the game's.
+		arg = {parseGameArguments = function(a) return {unpack(a, 1)} end},
 		timer = {step = function() return 0 end, sleep = function() end},
 		event = {pump = screen_only("pump"), wait = screen_only("wait"), poll = function() return function() end end},
 		errhand = function() default_handler_width = love.graphics.getWidth() end,
@@ -84,7 +86,7 @@ local function boot(name, files)
 			lg.present()
 		end
 	end
-	arg = {dir, scratch}
+	arg = {[0] = dir, scratch}
 	dofile(dir .. "/conf.lua")
 	local t = {window = {width = 800, height = 600}}
 	love.conf(t)
@@ -168,6 +170,42 @@ function love.run()
 end]],
 })
 if r then letterboxed("own run", r) end
+
+-- love.load gets the game's own arguments, as under plain LÖVE: none here, not the wrapper's .love path.
+r = boot("args", {["main.lua"] = "function love.load(a) LOAD_ARGS = #a end\nfunction love.draw() end"})
+if r and LOAD_ARGS ~= 0 then bad("args: love.load got " .. tostring(LOAD_ARGS) .. " arguments") end
+LOAD_ARGS = nil
+
+-- As in LÖVE, setMode without flags drops an earlier fullscreen (the game is scaled again) ...
+r = boot("setMode resets", {["main.lua"] = [[
+function love.load()
+	love.window.setMode(800, 600, {fullscreen = true})
+	love.window.setMode(800, 600)
+end
+function love.draw() end]]})
+if r then letterboxed("setMode resets", r) end
+-- ... and updateMode keeps the flags it is not given (still fullscreen: not scaled).
+r = boot("updateMode keeps", {["main.lua"] = [[
+function love.load()
+	love.window.setMode(800, 600, {fullscreen = true})
+	love.window.updateMode(800, 600, {resizable = true})
+end
+function love.draw() end]]})
+if r then
+	for _, e in ipairs(r.log) do
+		if e[1] == "draw" and type(e[2]) == "table" and e[2].w == 800 then bad("updateMode keeps: scaled") break end
+	end
+end
+
+-- love.mouse.setPosition takes game coordinates: 400,300 of 800x600 is the middle of the screen.
+r = boot("setPosition", {["main.lua"] = "function love.load() love.mouse.setPosition(400, 300) end\nfunction love.draw() end"})
+if r then
+	local seen
+	for _, e in ipairs(r.log) do if e[1] == "setPosition" then seen = e end end
+	if not seen or seen[2] ~= 320 or seen[3] ~= 240 then
+		bad("setPosition: the screen got " .. (seen and (seen[2] .. "," .. seen[3]) or "nothing"))
+	end
+end
 
 -- A game error is shown on the real 640x480 screen, not on the game's hidden canvas.
 r = boot("error", {["main.lua"] = "function love.draw() end"})

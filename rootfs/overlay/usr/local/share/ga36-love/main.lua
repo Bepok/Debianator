@@ -9,7 +9,7 @@ local real = {
 	setMode = lw.setMode, updateMode = lw.updateMode, getMode = lw.getMode,
 	getWidth = lg.getWidth, getHeight = lg.getHeight, getDimensions = lg.getDimensions,
 	setCanvas = lg.setCanvas, getCanvas = lg.getCanvas, present = lg.present, reset = lg.reset,
-	getPosition = lm.getPosition, getX = lm.getX, getY = lm.getY,
+	getPosition = lm.getPosition, getX = lm.getX, getY = lm.getY, setPosition = lm.setPosition,
 }
 
 local scaled, canvas, scale, ox, oy
@@ -31,15 +31,24 @@ end
 resize()
 if game.title then lw.setTitle(game.title) end
 
--- The window stays 640x480: a size change only changes the picture the game draws.
-local function setMode(w, h, flags)
-	game.width, game.height = w or game.width, h or game.height
-	if flags then game.flags = {resizable = flags.resizable, fullscreen = flags.fullscreen} end
+-- The window stays 640x480: a size change only changes the picture the game draws. As in LÖVE, setMode sets every
+-- flag (left out: the default), updateMode only those it is given.
+function lw.setMode(w, h, flags)
+	flags = flags or {}
+	game.width, game.height = w, h
+	game.flags = {resizable = flags.resizable, fullscreen = flags.fullscreen}
 	resize()
 	return true
 end
-lw.setMode = setMode
-function lw.updateMode(w, h, flags) return setMode(w, h, flags) end
+function lw.updateMode(w, h, flags)
+	flags = flags or {}
+	game.width, game.height = w or game.width, h or game.height
+	for _, k in ipairs({"resizable", "fullscreen"}) do
+		if flags[k] ~= nil then game.flags[k] = flags[k] end
+	end
+	resize()
+	return true
+end
 function lw.getMode()
 	local w, h, flags = real.getMode()
 	if not scaled then return w, h, flags end
@@ -108,6 +117,10 @@ end
 function lm.getPosition() return to_game(real.getPosition()) end
 function lm.getX() return (to_game(real.getPosition())) end
 function lm.getY() return select(2, to_game(real.getPosition())) end
+function lm.setPosition(x, y)
+	if not scaled then return real.setPosition(x, y) end
+	return real.setPosition(fit.to_screen(x, y, scale, ox, oy))
+end
 
 local h = love.handlers
 local function positional(name, moves)

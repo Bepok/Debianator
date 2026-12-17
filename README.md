@@ -152,7 +152,8 @@ on the `ROMS` partition: the folder that holds `theme.xml`, not a folder around 
 level, as in `es-theme-nes-box-master/es-theme-nes-box`). Put the card back, then in ES press Start, UI SETTINGS,
 THEME and pick the folder's name. On a 4 GB card, which has no `ROMS` partition, the folder is `/roms/themes` on the
 system partition. A large theme can make the menus slow on this console's 512 MiB; the same THEME row switches back to
-carbon. If the menus do not come back after you pick a theme, delete that theme's folder from `themes` on a PC: the
+carbon. A folder in `themes` named `carbon` or `epicnoir` replaces the bundled theme of that name, so a copy there
+does not get the bundled theme's updates. If the menus do not come back after you pick a theme, delete that theme's folder from `themes` on a PC: the
 console then starts with the first theme by name.
 
 **How do I add DOS games or Heroes 3?**
@@ -195,15 +196,16 @@ mouse, so games made for a keyboard work:
 | Button | Key | Button | Key |
 |---|---|---|---|
 | D-pad | arrow keys | Left stick | W A S D |
-| A / B / X / Y | X / Z / C / A | Right stick | mouse pointer |
+| A / B / X / Y | X / Z / C / Space | Right stick | mouse pointer |
 | Start / Select | Enter / Esc | R3 / L3 | left / right click |
 | L1 / R1 | right / left Shift | L2 / R2 | Home / End |
 
 For other keys, put a `.gptk` file with the game's name beside it (`game.gptk` for `game.love`), in PortMaster's
 gptokeyb format, one button per line, for example `a = space`. Each line replaces that button; a button the file
-does not list falls back to gptokeyb's own default, which is the table above except the right stick (End, Home, Left,
-Right instead of the mouse). A game that reads the gamepad itself may react twice to a button; a `.gptk` with the buttons set to
-`\"` (nothing) fixes it. Games made for a larger screen are scaled down to fit, with black bars when the shape differs.
+does not list falls back to gptokeyb's own default, which is the table above except Y (A), R3 and L3 (right and left
+click, the other way round) and the right stick (End, Home, Left, Right instead of the mouse). Select is also
+gptokeyb's hotkey: held, it makes A and R1 send Enter and B and L1 send Esc. A game that reads the gamepad itself may
+react twice to a button; a `.gptk` with the buttons set to `\"` (nothing) fixes it. Games made for a larger screen are scaled down to fit, with black bars when the shape differs.
 Saves are in `saves/love` and are part of OPTIONS > BACK UP SAVES. FN+Start quits; a game that does not close within
 2 s is stopped.
 
@@ -249,8 +251,11 @@ trixie; their sources are at <https://sources.debian.org/>.
 
 GPL-2.0, see [`LICENSE`](LICENSE).
 
-The bundled themes are by their authors and come unchanged: [carbon](https://github.com/RetroPie/es-theme-carbon) and
-[epicnoir](https://github.com/c64-dev/es-theme-epicnoir), both under CC BY-NC-SA (see each theme's readme).
+The bundled themes are [carbon](https://github.com/RetroPie/es-theme-carbon) by Rookervik, based on simple by Nils
+Bonenberger, and [epicnoir](https://github.com/c64-dev/es-theme-epicnoir) (commit 105d2bb) by Nick L (c64-dev) from
+ideas by Chicuelo. Both are under CC BY-NC-SA (see each theme's readme), so neither they nor a card or image carrying
+them may be sold. Changes made here: each gets a `tools` folder with the Tools system's logo (`rootfs/themes`), and
+macOS `.DS_Store` files are left out.
 
 **No games, BIOS files or game data are included**, in this repository or in the release images, and none will be.
 The image is the system and the emulators only. Use games, BIOS files and game data (such as the Heroes 3 files) only

@@ -15,11 +15,17 @@ function fit.box(gw, gh, sw, sh)
 	return scale, (sw - gw * scale) / 2, (sh - gh * scale) / 2
 end
 
--- A screen position in game coordinates, clamped to the picture (a click on a black bar lands on its edge).
+-- A screen position in game coordinates: whole pixels, as LÖVE gives them, clamped to the picture (a click on a black
+-- bar lands on its edge, the last pixel inside).
 function fit.to_game(x, y, gw, gh, scale, ox, oy)
-	local gx = math.max(0, math.min(gw, (x - ox) / scale))
-	local gy = math.max(0, math.min(gh, (y - oy) / scale))
+	local gx = math.max(0, math.min(gw - 1, math.floor((x - ox) / scale)))
+	local gy = math.max(0, math.min(gh - 1, math.floor((y - oy) / scale)))
 	return gx, gy
+end
+
+-- A game position on the screen.
+function fit.to_screen(gx, gy, scale, ox, oy)
+	return math.floor(gx * scale + ox), math.floor(gy * scale + oy)
 end
 
 return fit

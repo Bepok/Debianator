@@ -4,9 +4,12 @@
 # because a cgroup-wide kill also kills the ExecStopPost that starts ES again. kill also leaves a start queued during
 # the ES handover alone.
 systemctl kill --kill-whom=main --signal=SIGKILL ga36-vcmi.service 2>/dev/null
-# LÖVE: SIGTERM first, so a game that saves in love.quit keeps its save; a hung game is killed 2 s later. In the
-# background, so thd is not held up.
-if pkill -TERM -x love; then
-	(sleep 2; pkill -KILL -x love) &
+# LÖVE (games and the terminal): SIGTERM first, so a game that saves in love.quit keeps its save; one still running
+# 2 s later is killed. By pid, so a game started again in those 2 s is left alone. In the background, so thd is not
+# held up.
+pids=$(pgrep -x love)
+if [ -n "$pids" ]; then
+	kill -TERM $pids
+	(sleep 2; kill -KILL $pids 2>/dev/null) &
 fi
 exit 0
