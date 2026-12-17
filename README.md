@@ -22,6 +22,7 @@ follow [Install](#install).
 - A charge screen with the battery level when the charger is plugged in while the console is off.
 - Saves and save states on the `ROMS` partition, kept when you update with `dd` (see [Install](#install)).
 - Runs from the SD card only: the stock card and the console itself are not changed.
+- A terminal on the console itself (Tools > Terminal): a Debian shell with an on-screen keyboard, `sudo` and `nano`.
 - Two menu themes, carbon (the default) and epicnoir, and your own: ArkOS themes work (see [FAQ](#faq)).
 - Under the hood: mainline Linux 6.18 LTS and U-Boot, Debian trixie armhf, EmulationStation (fcamod), RetroArch.
 
@@ -40,6 +41,7 @@ follow [Install](#install).
 | PSP (experimental) | `psp` | `.iso` `.cso` `.pbp` `.chd` | PPSSPP |
 | LÖVE (Love2D) games | `love2d` | `.love` | LÖVE 11.5 |
 | Heroes of Might and Magic III | `heroes3` | the GOG data folders | VCMI |
+| Tools: Terminal | built in | | see [Systems](#systems) |
 
 - **Not yet:** Wi-Fi and networking; arcade and Nintendo DS.
 - **Known limitations:** screen tearing is possible in 50 Hz (PAL) games, which run without vsync lock; button
@@ -204,6 +206,27 @@ Right instead of the mouse). A game that reads the gamepad itself may react twic
 `\"` (nothing) fixes it. Games made for a larger screen are scaled down to fit, with black bars when the shape differs.
 Saves are in `saves/love` and are part of OPTIONS > BACK UP SAVES. FN+Start quits; a game that does not close within
 2 s is stopped.
+
+**Terminal:** Tools > Terminal opens a Debian shell (bash, as the user `ga36`, in its home folder) with an
+on-screen keyboard at the bottom. `exit` or FN+Start goes back to ES.
+
+| Button | What it does | Button | What it does |
+|---|---|---|---|
+| D-pad | move on the keyboard | A | type the highlighted key |
+| B | Backspace | X | Enter |
+| Y | Space | Start | Tab (completes file names) |
+| L1 | Shift for the next key | R1 | Ctrl for the next key (Ctrl+C, Ctrl+X in nano) |
+| Left stick | arrow keys (history, moving in nano) | Select | hide or show the keyboard |
+| L2 / R2 | scroll back / forward through the last 1000 lines | FN+Start | quit to ES |
+
+With the keyboard hidden the terminal grows from 20 to 30 lines and the D-pad sends arrow keys. Shift turns letters
+into capitals and `1 2 3 4 5 6 7 8 9 0 = [ ] ; ' , . / -` into `! @ # $ % ^ & * ( ) + { } : " < > ?` and `` ` ``; the
+keyboard shows the shifted labels while Shift is on. `sudo` needs no password, so the shell can change anything,
+including the system; so can every program on the console, games included. `nano` is the editor. There is no
+network yet, so `apt install` does not work. A USB keyboard is not supported yet.
+
+The other way to a shell is the USB console: connect the OTG port to a PC and open the serial port at 115200 baud
+(`picocom -b 115200 /dev/ttyACM0` on Linux, PuTTY on the COM port on Windows). It logs in as root.
 
 **N64 and PSP (experimental):** this chip is at the bottom of what these systems need. Measured: Mario Kart 64 about
 48 fps of 60 and Super Smash Bros. about 35, both with crackling audio; on PSP, Castlevania: The Dracula X Chronicles
